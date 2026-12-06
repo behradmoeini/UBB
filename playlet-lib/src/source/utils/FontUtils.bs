@@ -1,0 +1,88 @@
+import "pkg:/source/utils/Types.bs"
+
+' Roku system fonts do not include Arabic script glyphs, so Persian, Arabic and Urdu
+' text is rendered as boxes. Roku has no font fallback either, so a label that may
+' contain such text needs to be switched to a font that has the glyphs.
+' Vazirmatn also covers Latin, so mixed text keeps rendering correctly.
+namespace FontUtils
+    const ARABIC_SCRIPT_FONT_REGULAR = "pkg:/fonts/Vazirmatn-Regular.ttf"
+    const ARABIC_SCRIPT_FONT_BOLD = "pkg:/fonts/Vazirmatn-Medium.ttf"
+
+    function ContainsArabicScript(text as dynamic) as boolean
+        if not IsString(text)
+            return false
+        end if
+
+        length = text.Len()
+        for i = 0 to length - 1
+            c = Asc(text.Mid(i, 1))
+            ' Fast path: everything below the Arabic block (Latin, Greek, Cyrillic, Hebrew...)
+            if c < &h0600
+                continue for
+            end if
+            ' Arabic, Arabic Supplement
+            if c <= &h077F
+                return true
+            end if
+            ' Arabic Extended-A
+            if c >= &h08A0 and c <= &h08FF
+                return true
+            end if
+            ' Arabic Presentation Forms-A
+            if c >= &hFB50 and c <= &hFDFF
+                return true
+            end if
+            ' Arabic Presentation Forms-B
+            if c >= &hFE70 and c <= &hFEFF
+                return true
+            end if
+        end for
+        return false
+    end function
+
+    ' Sets the label font to an Arabic script font if the text needs it, otherwise
+    ' restores the label's original font. Safe to call on recycled list cells.
+    ' size is the font size in the UI resolution of the component library (hd).
+    function ApplyFontForText(label as object, text as dynamic, size as integer, bold as boolean) as void
+        if label = invalid
+            return
+        end if
+
+        if m._fontUtilsDefaultFonts = invalid
+            m._fontUtilsDefaultFonts = {}
+        end if
+
+        labelId = label.id
+        defaultFont = m._fontUtilsDefaultFonts[labelId]
+        if defaultFont = invalid
+            defaultFont = label.font
+            m._fontUtilsDefaultFonts[labelId] = defaultFont
+        end if
+
+        if ContainsArabicScript(text)
+            label.font = GetArabicScriptFont(size, bold)
+        else if defaultFont <> invalid
+            label.font = defaultFont
+        end if
+    end function
+
+    function GetArabicScriptFont(size as integer, bold as boolean) as object
+        if m._fontUtilsArabicFonts = invalid
+            m._fontUtilsArabicFonts = {}
+        end if
+
+        key = `${size}-${bold}`
+        font = m._fontUtilsArabicFonts[key]
+        if font = invalid
+            font = CreateObject("roSGNode", "Font")
+            if bold
+                font.uri = ARABIC_SCRIPT_FONT_BOLD
+            else
+                font.uri = ARABIC_SCRIPT_FONT_REGULAR
+            end if
+            font.size = size
+            m._fontUtilsArabicFonts[key] = font
+        end if
+        return font
+    end function
+end namespace

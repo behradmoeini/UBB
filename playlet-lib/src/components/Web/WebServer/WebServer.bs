@@ -27,9 +27,9 @@ function CreateSettings(messagePort as object) as object
     settings = new Http.HttpSettings(messagePort)
     settings.MaxConnections = 10
     settings.MaxRequestLength = 2097152
-    settings.PackageName = "Playlet"
+    settings.PackageName = "UBB"
     settings.Port = 8888
-    settings.ServerName = "Playlet Web Server"
+    settings.ServerName = "UBB Web Server"
     settings.TimeoutInMs = 30000
     settings.WebSocketsEnabled = false
     return settings

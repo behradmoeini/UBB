@@ -1,4 +1,9 @@
+import "pkg:/source/utils/FontUtils.bs"
 import "pkg:/source/utils/StringUtils.bs"
+
+function Init()
+    m.authorLabel = m.top.FindNode("authorLabel")
+end function
 
 function OnContentSet() as void
     content = m.top.itemContent
@@ -9,6 +14,7 @@ function OnContentSet() as void
 
     ' NOTE: "_author" not "author". See PlaylistContentNode.xml for explanation.
     m.top._author = content._author
+    FontUtils.ApplyFontForText(m.authorLabel, m.top._author, 18, true)
     subCountText = content.authorSubTitle
     if StringUtils.IsNullOrEmpty(subCountText)
         if content.subCount > 0

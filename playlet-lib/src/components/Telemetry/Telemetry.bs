@@ -8,6 +8,9 @@ const MAX_EVENTS_PER_DELIVERY = 20
 ' A batch is sent once it holds MAX_EVENTS_PER_DELIVERY events, once no event came for BATCH_IDLE_MS, or BATCH_MAX_AGE_MS after the inbox was last empty.
 const BATCH_IDLE_MS = 2000
 const BATCH_MAX_AGE_MS = 5000
+' Telemetry endpoints in Sentry.bs belong to the upstream Playlet project.
+' Keep telemetry off until UBB has its own endpoint.
+const TELEMETRY_ENABLED = false
 
 function Init() as void
     if m.global.telemetry <> invalid
@@ -30,7 +33,7 @@ function OnNodeReady() as void
 end function
 
 function OnPreferencesChanged(event as object) as void
-    m.top.enabled = event.getData()
+    m.top.enabled = TELEMETRY_ENABLED and event.getData()
 end function
 
 function OnEnabledChanged(event as object) as void

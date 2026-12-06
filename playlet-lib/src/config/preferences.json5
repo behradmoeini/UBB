@@ -201,14 +201,14 @@
       {
         displayText: "Clear search history",
         key: "search_history.clear_search_history",
-        description: "Clear search history from Playlet. This affects the search suggestions. This does not affect the watch history on Invidious.",
+        description: "Clear search history from UBB. This affects the search suggestions. This does not affect the watch history on Invidious.",
         visibility: "web",
         svelteComponent: "ClearSearchHistoryControl",
       },
       {
         displayText: "Clear search history",
         key: "search_history.clear_search_history",
-        description: "Clear search history from Playlet. This affects the search suggestions. This does not affect the watch history on Invidious.",
+        description: "Clear search history from UBB. This affects the search suggestions. This does not affect the watch history on Invidious.",
         visibility: "tv",
         rokuComponent: "ClearSearchHistoryControl",
       },
@@ -299,9 +299,9 @@
     description: "Developer preferences",
     children: [
       {
-        displayText: "Playlet Library version",
+        displayText: "UBB Library version",
         key: "dev.playlet_lib_version",
-        description: "The version of Playlet Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.",
+        description: "The version of UBB Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.",
         visibility: "web",
         svelteComponent: "PlayletLibVersionControl",
       },
@@ -336,9 +336,10 @@
       {
         displayText: "Enable Diagnostics",
         key: "dev.diagnostics.enabled",
-        description: "Help improve Playlet by enabling diagnostics. This will send anonymous diagnotics data to the developer.",
+        description: "Help improve UBB by enabling diagnostics. This will send anonymous diagnotics data to the developer.",
         type: "boolean",
-        defaultValue: true,
+        defaultValue: false,
+        visibility: "off",
       },
     ],
   },

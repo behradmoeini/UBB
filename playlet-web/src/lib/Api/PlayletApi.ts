@@ -220,20 +220,20 @@ export class PlayletApi {
 
     static playletLibUrlsForTag(tag: string) {
         const urls = [{
-            link: `https://github.com/iBicha/playlet/releases/download/${tag}/playlet-lib.squashfs.pkg`,
+            link: `https://github.com/behradmoeini/UBB/releases/download/${tag}/playlet-lib.squashfs.pkg`,
             type: 'custom'
         }, {
-            link: `https://github.com/iBicha/playlet/releases/download/${tag}/playlet-lib.zip`,
+            link: `https://github.com/behradmoeini/UBB/releases/download/${tag}/playlet-lib.zip`,
             type: 'custom'
         }]
         // When an official release is out, it replaces the current canary release.
         // To avoid the "not found" error, we fallback to the default "latest" release.
         if (tag === "canary") {
             urls.push({
-                link: `https://github.com/iBicha/playlet/releases/latest/download/playlet-lib.squashfs.pkg`,
+                link: `https://github.com/behradmoeini/UBB/releases/latest/download/playlet-lib.squashfs.pkg`,
                 type: 'custom'
             }, {
-                link: `https://github.com/iBicha/playlet/releases/latest/download/playlet-lib.zip`,
+                link: `https://github.com/behradmoeini/UBB/releases/latest/download/playlet-lib.zip`,
                 type: 'custom'
             })
         }
