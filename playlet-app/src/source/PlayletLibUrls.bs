@@ -1,6 +1,6 @@
 namespace PlayletLibUrls
 
-    const RELEASE_URL_PATTERN = "^https://github\.com/iBicha/playlet/releases/download/v(\d+\.\d+\.\d+)/"
+    const RELEASE_URL_PATTERN = "^https://github\.com/behradmoeini/UBB/releases/download/v(\d+\.\d+\.\d+)/"
 
     ' v0.11.0 is the first release without HomeGridScreen, which still crashes on the devices
     ' pinned to v0.7.0 - v0.10.3.

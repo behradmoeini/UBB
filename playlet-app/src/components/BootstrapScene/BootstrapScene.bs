@@ -33,8 +33,8 @@ function GetPlayletLibUrls() as object
             return [debug]
         #end if
     #else
-        ' UBB ships its library inside the app package. The remote URLs in the
-        ' manifest point to the upstream Playlet releases, so they are not used.
+        ' UBB ships its library inside the app package, so app updates go
+        ' through Roku certification instead of being downloaded at launch.
         embedded = { type: "embedded-zip", link: Manifest.ReadValue("playlet_lib_zip_embedded_url") }
         return [embedded]
     #end if

@@ -66,7 +66,7 @@
       case "app_version":
       case "lib_version":
       case "lib_version_latest":
-        return `https://github.com/iBicha/playlet/releases/tag/v${encodeURIComponent(value)}`;
+        return `https://github.com/behradmoeini/UBB/releases/tag/v${encodeURIComponent(value)}`;
       case "lib_url":
         return /^https?:\/\//.test(value) ? value : undefined;
       case "app_git_commit_hash":
@@ -74,7 +74,7 @@
         if (value === "unknown") {
           return undefined;
         }
-        return `https://github.com/iBicha/playlet/commit/${encodeURIComponent(value)}`;
+        return `https://github.com/behradmoeini/UBB/commit/${encodeURIComponent(value)}`;
       default:
         return undefined;
     }
@@ -98,8 +98,9 @@
   let preferencesInfo = {};
   let profilesInfo = {};
   const feedbackTitle = encodeURIComponent("[Feedback] UBB");
-  let githubUrlIssue = "https://github.com/iBicha/playlet/issues/new";
-  let mailToUrl = "mailto:brahim.hadriche@gmail.com";
+  let githubUrlIssue = "https://github.com/behradmoeini/UBB/issues/new";
+  // UBB has no feedback email address; the email link opens a GitHub issue too.
+  let mailToUrl = "https://github.com/behradmoeini/UBB/issues/new";
   const feedbackMessageRaw =
     "You have feedback? Let us know by %IssueStart%creating an issue on Github%IssueEnd% or by %EmailStart%sending an email%EmailEnd%.";
 
@@ -158,13 +159,12 @@ ${JSON.stringify(profilesInfo, null, 2)}
       );
     }
 
-    const url = `https://github.com/iBicha/playlet/issues/new?title=${feedbackTitle}&body=${bodyEncoded}`;
+    const url = `https://github.com/behradmoeini/UBB/issues/new?title=${feedbackTitle}&body=${bodyEncoded}`;
     return url;
   }
 
   function createMailToUrl() {
-    const body = encodeURIComponent(createFeedbackBody());
-    return `mailto:brahim.hadriche@gmail.com?subject=${feedbackTitle}&body=${body}`;
+    return createGithubIssueUrl();
   }
 
   async function exportRegistry() {
