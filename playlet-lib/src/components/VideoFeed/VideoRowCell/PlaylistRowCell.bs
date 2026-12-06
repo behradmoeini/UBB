@@ -1,7 +1,10 @@
+import "pkg:/source/utils/FontUtils.bs"
 import "pkg:/source/utils/StringUtils.bs"
 import "pkg:/source/utils/Types.bs"
 
 function Init()
+    m.titleLabel = m.top.FindNode("titleLabel")
+    m.authorLabel = m.top.FindNode("authorLabel")
     m.videoCountRect = m.top.FindNode("videoCountRect")
     m.videoCountLabel = m.top.FindNode("videoCountLabel")
 end function
@@ -23,6 +26,8 @@ function OnContentSet() as void
         end if
     end if
     m.top.author = author
+    FontUtils.ApplyFontForText(m.titleLabel, m.top.title, 18, true)
+    FontUtils.ApplyFontForText(m.authorLabel, m.top.author, 18, false)
 
     updatedText = content.updatedText
     if StringUtils.IsNullOrEmpty(updatedText)

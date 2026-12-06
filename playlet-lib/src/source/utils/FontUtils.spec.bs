@@ -1,0 +1,24 @@
+namespace Tests
+
+    @suite
+    class FontUtilsTests extends Rooibos.BaseTestSuite
+
+        @describe("FontUtils.ContainsArabicScript")
+
+        @it("Detects Arabic script text")
+        @params("سلام دنیا", true)
+        @params("مرحبا بالعالم", true)
+        @params("Video title - ویدیو", true)
+        @params("ﻼ", true)
+        @params("Hello world", false)
+        @params("Привет мир", false)
+        @params("Ελληνικά", false)
+        @params("", false)
+        @params(invalid, false)
+        function _(text as dynamic, expected as boolean)
+            m.assertEqual(FontUtils.ContainsArabicScript(text), expected)
+        end function
+
+    end class
+
+end namespace
