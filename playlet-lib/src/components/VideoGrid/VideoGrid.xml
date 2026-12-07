@@ -1,0 +1,24 @@
+<!--
+    UBB: one feed (the home screen's Recommended) as a grid of videos, three per row.
+    It only scrolls down; more videos load as the focus nears the end.
+-->
+<component name="VideoGrid" extends="MarkupGrid" includes="AutoBind,ContextMenuProvider,Disposable">
+    <interface>
+        <field id="appController" type="node" bind="/AppController" />
+        <field id="invidious" type="node" bind="/Invidious" />
+        <field id="profilesService" type="node" bind="/ProfilesService" />
+        <field id="videoQueue" type="node" bind="/VideoQueue" />
+        <field id="bookmarksService" type="node" bind="/BookmarksService" />
+        <field id="jobQueue" type="node" bind="/JobQueue" />
+        <field id="screen" type="node" />
+        <field id="feed" type="assocarray" onChange="OnFeedChange" />
+        <!-- Set by VideoRowListRowContentJob (shared with VideoRowList). -->
+        <field id="someContentReady" type="bool" alwaysNotify="true" />
+        <field id="onError" type="string" alwaysNotify="true" />
+        <function name="OpenPlaylist" />
+        <function name="OpenChannel" />
+        <function name="OpenVideoChannel" />
+        <function name="OpenPlaylistChannel" />
+        <function name="Refresh" />
+    </interface>
+</component>

@@ -8,6 +8,7 @@ import "pkg:/source/utils/RemoteKeys.bs"
 function Init()
     m.top.focusable = true
     m.rowList = m.top.FindNode("rowList")
+    m.top.FindNode("titleLabel").text = Tr(Locale.Feed.Recommended)
     m.rowList.screen = m.top
 end function
 
@@ -24,7 +25,7 @@ function OnNodeReady()
 end function
 
 function OnHomeLayoutChange() as void
-    m.rowList.feeds = HomeScreenUtils.GetFeed(m.top.feedFile, m.preferences)
+    m.rowList.feed = HomeScreenUtils.GetRecommendedFeed(m.top.feedFile)
 end function
 
 function OnFocusChange() as void

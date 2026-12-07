@@ -1,6 +1,8 @@
+import "pkg:/source/utils/RemoteKeys.bs"
 import "pkg:/source/utils/Types.bs"
 
 function Init()
+    m.top.focusable = true
     ' TODO:P2 Add tooltip to each field with description of what it means
     m.displayNames = [{
         key: "app_version"
@@ -60,4 +62,12 @@ function UpdateKeyValueList()
     ' Required attribution: UBB is a modified version of Playlet (AGPL-3.0).
     contentNode = m.keyValueList.createChild("ContentNode")
     contentNode.title = "Based on Playlet by Brahim Hadriche (github.com/iBicha/playlet), AGPL-3.0"
+end function
+
+function OnKeyEvent(key as string, press as boolean) as boolean
+    if m.top.embedded and press and key = RemoteKeys.Back
+        m.top.getScene().findNode("AppController")@.PopScreen()
+        return true
+    end if
+    return false
 end function

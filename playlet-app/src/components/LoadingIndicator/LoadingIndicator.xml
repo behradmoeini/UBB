@@ -6,8 +6,8 @@
         <Rectangle
             width="1280"
             height="720"
-            color="#000000"
-            opacity="0.5">
+            color="#181818"
+            opacity="0.6">
             <BusySpinner
                 id="busySpinner"
                 inheritParentOpacity="false"

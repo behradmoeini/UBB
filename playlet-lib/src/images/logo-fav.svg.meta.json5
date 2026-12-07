@@ -1,9 +1,9 @@
 {
-  inputHash: '5ca722dc8cb62d504b94914b88334990',
+  inputHash: '4e39efa1fbec2fc1953d647398178599',
   outputs: [
     {
       outputFilePath: 'images/logo-fav.png',
-      outputHash: 'e4ce26a00e5c8cea7be58eeeeded0324',
+      outputHash: 'fc45809d2529bd5cf8371ad2d6d09cc9',
       width: 100,
       height: 100,
     },

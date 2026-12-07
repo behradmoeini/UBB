@@ -1,3 +1,4 @@
+import "pkg:/source/utils/FontUtils.bs"
 import "pkg:/source/utils/Locale.bs"
 import "pkg:/source/utils/StringUtils.bs"
 
@@ -26,6 +27,7 @@ function OnContentSet() as void
 
     username = content.username
     m.top.username = username
+    FontUtils.SetText(m.top.findNode("UsernameLabel"), username, 22, false)
 
     thumbnail = content.thumbnail
     if not StringUtils.IsNullOrEmpty(thumbnail)
@@ -43,6 +45,7 @@ function OnContentSet() as void
                 letter = username.Mid(1, 1)
             end if
             m.top.letter = UCase(letter)
+            FontUtils.SetText(m.top.findNode("LetterLabel"), m.top.letter, 120, false)
         else
             m.top.letter = ""
         end if

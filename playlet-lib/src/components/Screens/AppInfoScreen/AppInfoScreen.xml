@@ -1,13 +1,16 @@
 <component name="AppInfoScreen" extends="Group" includes="AutoBind">
     <interface>
+        <!-- Opened from Settings (OpenScreenControl): Back closes it instead of going to the side menu. -->
+        <field id="embedded" type="boolean" value="false" />
         <field id="applicationInfo" type="node" bind="/ApplicationInfo" />
     </interface>
     <children>
         <LabelList
             translation="[130,92]"
             itemSize="[1020,48]"
-            font="font:SmallestBoldSystemFont"
+           
             drawFocusFeedback="false">
+            <Font role="font" uri="pkg:/fonts/Vazirmatn-Medium.ttf" size="17" />
             <ContentNode id="KeyValueListContent" role="content">
             </ContentNode>
         </LabelList>

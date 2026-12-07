@@ -1,10 +1,10 @@
 function Init()
     m.busySpinner = m.top.findNode("busySpinner")
     poster = m.busyspinner.poster
-    poster.width = 150
-    poster.height = 150
-    poster.loadWidth = 150
-    poster.loadHeight = 150
+    poster.width = 72
+    poster.height = 72
+    poster.loadWidth = 72
+    poster.loadHeight = 72
     poster.loadDisplayMode = "limitSize"
     ' bs:disable-next-line NO_OBSERVE_STRING_CALLBACK
     poster.observeField("loadStatus", "PositionSpinner")

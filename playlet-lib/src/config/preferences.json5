@@ -246,11 +246,11 @@
         type: "array",
         defaultValue: [
           {
-            id: "subscriptions",
+            id: "recommended",
             enabled: true,
           },
           {
-            id: "recommended",
+            id: "subscriptions",
             enabled: true,
           },
           {
@@ -340,6 +340,38 @@
         type: "boolean",
         defaultValue: false,
         visibility: "off",
+      },
+    ],
+  },
+  {
+    displayText: "Remote",
+    key: "remote",
+    description: "Control UBB from your phone",
+    visibility: "tv",
+    children: [
+      {
+        displayText: "Link a phone",
+        key: "remote.open",
+        description: "Use your phone as a remote, or cast videos to the TV",
+        visibility: "tv",
+        rokuComponent: "OpenScreenControl",
+        screen: "RemoteScreen",
+      },
+    ],
+  },
+  {
+    displayText: "About",
+    key: "about",
+    description: "Version and app details",
+    visibility: "tv",
+    children: [
+      {
+        displayText: "App info",
+        key: "about.open",
+        description: "Versions and identifiers of this app",
+        visibility: "tv",
+        rokuComponent: "OpenScreenControl",
+        screen: "AppInfoScreen",
       },
     ],
   },

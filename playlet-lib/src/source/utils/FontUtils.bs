@@ -1,3 +1,4 @@
+import "pkg:/source/utils/ArabicText.bs"
 import "pkg:/source/utils/Types.bs"
 
 ' Roku system fonts do not include Arabic script glyphs, so Persian, Arabic and Urdu
@@ -50,6 +51,7 @@ namespace FontUtils
 
         if m._fontUtilsDefaultFonts = invalid
             m._fontUtilsDefaultFonts = {}
+            m._fontUtilsDefaultAligns = {}
         end if
 
         labelId = label.id
@@ -59,11 +61,85 @@ namespace FontUtils
             m._fontUtilsDefaultFonts[labelId] = defaultFont
         end if
 
+        defaultAlign = m._fontUtilsDefaultAligns[labelId]
+        if defaultAlign = invalid
+            defaultAlign = label.horizAlign
+            m._fontUtilsDefaultAligns[labelId] = defaultAlign
+        end if
+
         if ContainsArabicScript(text)
             label.font = GetArabicScriptFont(size, bold)
-        else if defaultFont <> invalid
-            label.font = defaultFont
+            ' Roku neither joins Arabic letters nor lays text out right to left: shape,
+            ' reorder and wrap the text ourselves (see ArabicText.bs).
+            maxLines = 1
+            if label.wrap
+                maxLines = label.maxLines
+            end if
+            ' A little slack so the Label never re-wraps a line we measured as fitting.
+            width = label.width * 0.96
+            if width <= 0
+                ' No set width: the label grows with its text, so never break lines.
+                width = 100000
+            end if
+            label.text = ArabicText.Layout(text, width, maxLines, FontUtils.MeasureArabicText, { size: size, bold: bold })
+            ' Right-to-left text starts at the right; centred labels stay centred.
+            if ArabicText.IsRtl(text) and defaultAlign = "left"
+                label.horizAlign = "right"
+            else
+                label.horizAlign = defaultAlign
+            end if
+        else
+            if defaultFont <> invalid
+                label.font = defaultFont
+            end if
+            label.horizAlign = defaultAlign
         end if
+    end function
+
+    ' Width of already shaped, visual-order text in the Arabic script font, in the same
+    ' units as Label.width. roFontRegistry is not allowed on the render thread, so a hidden
+    ' Label in the same font is measured instead.
+    function MeasureArabicText(text as string, context as object) as float
+        if m._fontUtilsMeasureLabels = invalid
+            m._fontUtilsMeasureLabels = {}
+        end if
+
+        key = `${context.size}-${context.bold}`
+        label = m._fontUtilsMeasureLabels[key]
+        if label = invalid
+            label = CreateObject("roSGNode", "Label")
+            label.font = GetArabicScriptFont(context.size, context.bold)
+            label.wrap = false
+            m._fontUtilsMeasureLabels[key] = label
+        end if
+
+        label.text = text
+        width = label.localBoundingRect().width
+        if width <= 0 and text.Len() > 0
+            ' Not measurable: a rough average glyph width.
+            return text.Len() * context.size * 0.5
+        end if
+        return width
+    end function
+
+    ' Sets a label's text, making Persian/Arabic text render correctly (see ApplyFontForText).
+    function SetText(label as object, text as dynamic, size as integer, bold as boolean) as void
+        if label = invalid
+            return
+        end if
+        text = ValidString(text)
+        label.text = text
+        ApplyFontForText(label, text, size, bold)
+    end function
+
+    ' A single-line display version of text (shaped, in drawing order) for places that draw
+    ' the text themselves (row headings, buttons), or the text unchanged if not Arabic script.
+    function DisplayLine(text as dynamic) as string
+        text = ValidString(text)
+        if not ContainsArabicScript(text)
+            return text
+        end if
+        return ArabicText.ToVisual(ArabicText.Shape(text))
     end function
 
     function GetArabicScriptFont(size as integer, bold as boolean) as object

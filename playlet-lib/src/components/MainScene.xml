@@ -3,6 +3,12 @@
         <!-- Logger should remain the first child, to make sure it is initialized first in the scene -->
         <Logger id="Logger" />
         <JobQueue id="JobQueue" />
+        <!-- a faint red glow over the page colour, so the background isn't flat grey -->
+        <Poster
+            id="BackgroundGlow"
+            uri="pkg:/images/background-glow.png"
+            width="1280"
+            height="720" />
         <AppController id="AppController"
             screensContainer="bind:./AppScreens"
             root="bind:./AppRoot"
@@ -12,44 +18,31 @@
                 <AppRoot id="AppRoot">
                     <AppScreens id="AppScreens" />
                     <NavBar id="NavBar"
-                        initialFocus="2"
+                        initialFocus="0"
                         appController="bind:/AppController"
                         screensContainer="bind:../AppScreens">
                         <ContentNode role="content">
-                            <NavBarItemContent
-                                screen="ProfileScreen"
-                                text="Profile"
-                                isProfile="true" />
-                            <NavBarItemContent
-                                screen="SearchScreen"
-                                text="Search"
-                                icon="pkg:/images/icons/search.png" />
                             <NavBarItemContent
                                 screen="HomeScreen"
                                 text="Home"
                                 icon="pkg:/images/icons/home.png" />
                             <NavBarItemContent
-                                screen="BookmarksScreen"
-                                text="Bookmarks"
-                                icon="pkg:/images/icons/star.png" />
+                                screen="SearchScreen"
+                                text="Search"
+                                icon="pkg:/images/icons/search.png" />
                             <NavBarItemContent
                                 screen="SettingsScreen"
                                 text="Settings"
                                 icon="pkg:/images/icons/settings.png" />
                             <NavBarItemContent
-                                screen="RemoteScreen"
-                                text="Remote"
-                                icon="pkg:/images/icons/phone.png" />
-                            <NavBarItemContent
-                                screen="AppInfoScreen"
-                                text="Info"
-                                icon="pkg:/images/icons/info.png" />
+                                screen="ProfileScreen"
+                                text="Profile"
+                                isProfile="true" />
                         </ContentNode>
                     </NavBar>
                 </AppRoot>
             </Group>
 
-            <Clock />
             <VideoContainer id="VideoContainer" />
             <Group id="Notifications" />
 

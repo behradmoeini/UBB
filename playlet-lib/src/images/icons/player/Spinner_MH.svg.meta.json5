@@ -1,9 +1,9 @@
 {
-  inputHash: '05e22fbe084aba15195e28fed76638d3',
+  inputHash: '71e7b6e86e2c3675310544581b1ee87d',
   outputs: [
     {
       outputFilePath: 'images/icons/player/Spinner_MH.png',
-      outputHash: '11ace03cf9aeab9866ffdde4a78345d9',
+      outputHash: '9158d1159c4dcae0155b58adc4dc9658',
       width: 120,
       height: 120,
     },

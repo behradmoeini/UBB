@@ -607,8 +607,10 @@ namespace Tests
 
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' reveal -> bar tier
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' bar -> buttons tier
-            m.top.callFunc("TestKey", RemoteKeys.Right, true) ' highlight minimize
-            m.assertEqual(m.Snap().focusedButton, 1)
+            for i = 1 to 3
+                m.top.callFunc("TestKey", RemoteKeys.Right, true) ' play/pause -> forward -> next -> minimize
+            end for
+            m.assertEqual(m.Snap().focusedButton, PlayerCoordinatorLogic.PlayerButton.Minimize)
 
             m.top.callFunc("TestKey", RemoteKeys.Ok, true)
             after = m.Snap()
@@ -893,13 +895,13 @@ namespace Tests
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' bar -> buttons tier, play/pause focused
             snap = m.Snap()
             m.assertTrue(snap.chromeShown)
-            m.assertEqual(snap.focusedButton, 0)
-            ' highlight minimize, drop to the bar, come back up: still minimize.
+            m.assertEqual(snap.focusedButton, PlayerCoordinatorLogic.PlayerButton.PlayPause)
+            ' highlight forward, drop to the bar, come back up: still forward.
             m.top.callFunc("TestKey", RemoteKeys.Right, true)
-            m.assertEqual(m.Snap().focusedButton, 1)
+            m.assertEqual(m.Snap().focusedButton, PlayerCoordinatorLogic.PlayerButton.Forward)
             m.top.callFunc("TestKey", RemoteKeys.Down, true)
             m.top.callFunc("TestKey", RemoteKeys.Up, true)
-            m.assertEqual(m.Snap().focusedButton, 1, "the highlight survives the round-trip")
+            m.assertEqual(m.Snap().focusedButton, PlayerCoordinatorLogic.PlayerButton.Forward, "the highlight survives the round-trip")
             ' hide the chrome (scrub from the bar tier, then commit) -> the NEXT reveal starts at play/pause.
             m.top.callFunc("TestKey", RemoteKeys.Down, true)
             m.top.callFunc("TestKey", RemoteKeys.Left, true)
@@ -908,7 +910,7 @@ namespace Tests
             m.assertFalse(m.Snap().chromeShown)
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' fresh reveal -> bar tier
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' bar -> buttons tier
-            m.assertEqual(m.Snap().focusedButton, 0, "a fresh reveal resets the highlight")
+            m.assertEqual(m.Snap().focusedButton, PlayerCoordinatorLogic.PlayerButton.PlayPause, "a fresh reveal resets the highlight")
         end function
 
         ' Up at the top tier (the buttons) has nowhere to go; the press must still visibly land — it pulses
@@ -932,10 +934,10 @@ namespace Tests
         function _()
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' reveal -> bar tier (default)
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' bar -> buttons tier, play/pause
-            m.top.callFunc("TestKey", RemoteKeys.Right, true) ' play/pause -> minimize
+            m.top.callFunc("TestKey", RemoteKeys.Right, true) ' play/pause -> forward
             m.top.callFunc("TestKey", RemoteKeys.Down, true) ' buttons -> bar
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' bar -> buttons
-            m.top.callFunc("TestKey", RemoteKeys.Left, true) ' minimize -> play/pause
+            m.top.callFunc("TestKey", RemoteKeys.Left, true) ' forward -> play/pause
             m.assertEqual(m.Snap().nudgeCount, 0, "every press moved focus; none may pulse")
         end function
 
@@ -943,14 +945,18 @@ namespace Tests
         @it("Left/Right clamped at the row ends nudge the focused button")
         function _()
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' reveal -> bar tier (default)
-            m.top.callFunc("TestKey", RemoteKeys.Up, true) ' bar -> buttons tier, play/pause (leftmost)
+            m.top.callFunc("TestKey", RemoteKeys.Up, true) ' bar -> buttons tier, play/pause
+            m.top.callFunc("TestKey", RemoteKeys.Left, true) ' -> 10s back (leftmost)
+            m.assertEqual(m.Snap().nudgeCount, 0)
             m.top.callFunc("TestKey", RemoteKeys.Left, true) ' clamped at the left end
             m.assertEqual(m.Snap().nudgeCount, 1)
-            m.top.callFunc("TestKey", RemoteKeys.Right, true) ' -> minimize (rightmost)
+            for i = 1 to 4
+                m.top.callFunc("TestKey", RemoteKeys.Right, true) ' -> minimize (rightmost)
+            end for
             m.top.callFunc("TestKey", RemoteKeys.Right, true) ' clamped at the right end
             snap = m.Snap()
             m.assertEqual(snap.nudgeCount, 2)
-            m.assertEqual(snap.focusedButton, 1, "the clamp held the highlight at the end")
+            m.assertEqual(snap.focusedButton, PlayerCoordinatorLogic.PlayerButton.Minimize, "the clamp held the highlight at the end")
         end function
 
         ' Down at the bar tier (the bottom, and the default on reveal) is a no-op: consumed, no nudge.
@@ -1005,12 +1011,12 @@ namespace Tests
         function _()
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' reveal -> bar tier (default)
             m.top.callFunc("TestKey", RemoteKeys.Up, true) ' bar -> buttons tier
-            m.top.callFunc("TestKey", RemoteKeys.Right, true) ' highlight minimize
-            m.assertEqual(m.Snap().focusedButton, 1)
-            m.top.callFunc("TestKey", RemoteKeys.Play, true) ' must pause, not minimize
+            m.top.callFunc("TestKey", RemoteKeys.Right, true) ' highlight forward
+            m.assertEqual(m.Snap().focusedButton, PlayerCoordinatorLogic.PlayerButton.Forward)
+            m.top.callFunc("TestKey", RemoteKeys.Play, true) ' must pause, not seek
             snap = m.Snap()
             m.assertEqual(snap.control, VideoControl.Pause, "Play paused the (playing) video")
-            m.assertEqual(snap.focusedButton, 1, "the highlight is untouched")
+            m.assertEqual(snap.focusedButton, PlayerCoordinatorLogic.PlayerButton.Forward, "the highlight is untouched")
         end function
 
         ' Each arm is asserted: a state that silently failed to arm makes every row that follows vacuous.

@@ -1,3 +1,4 @@
+import "pkg:/source/utils/FontUtils.bs"
 import "pkg:/source/utils/Logging.bs"
 
 namespace ContextMenuUtils
@@ -46,6 +47,8 @@ namespace ContextMenuUtils
 
         contextMenu.title = title
         contextMenu.subtitle = subtitle
+        FontUtils.SetText(contextMenu.findNode("titleLabel"), title, 24, true)
+        FontUtils.SetText(contextMenu.findNode("subtitleLabel"), subtitle, 18, true)
         contextMenu.thumbnail = thumbnail
     end function
 

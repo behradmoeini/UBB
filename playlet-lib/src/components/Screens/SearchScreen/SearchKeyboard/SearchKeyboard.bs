@@ -1,4 +1,6 @@
 import "pkg:/components/Dialog/DialogUtils.bs"
+import "pkg:/source/utils/ArabicText.bs"
+import "pkg:/source/utils/FontUtils.bs"
 import "pkg:/source/utils/Locale.bs"
 import "pkg:/source/utils/Logging.bs"
 import "pkg:/source/utils/Types.bs"
@@ -14,7 +16,15 @@ function Init()
         { code: "fr_FR", name: "Français" }
         { code: "pt_BR", name: "Português" }
         { code: "ru_RU", name: "Русский" }
+        ' The dialog's system font has no Persian glyphs, hence the Latin name.
+        { code: "fa_IR", name: "Persian (Farsi)" }
     ]
+
+    ' Persian keys are icons; the keyboard can only read them from tmp:/.
+    CreateDirectory("tmp:/kb-fa")
+    for each file in ListDir("libpkg:/images/kb-fa")
+        CopyFile("libpkg:/images/kb-fa/" + file, "tmp:/kb-fa/" + file)
+    end for
 
     languageKeys = {}
     for each lang in m.languages
@@ -26,6 +36,64 @@ end function
 function OnNodeReady() as void
     OnLanguagePreferenceChanged()
     m.preferences.ObserveFieldScoped("search.keyboard_language", FuncName(OnLanguagePreferenceChanged))
+    m.top.ObserveField("text", FuncName(OnTextChanged))
+end function
+
+' The text box draws with a system font, which has no Persian glyphs (boxes), and would
+' not join or order the letters either. While the text has Persian in it, the box's own
+' text is hidden and a shaped label is drawn over it instead.
+function OnTextChanged() as void
+    text = m.top.text
+    textEditBox = m.top.textEditBox
+    hasArabic = FontUtils.ContainsArabicScript(text)
+
+    if m.arabicLabel = invalid
+        if not hasArabic
+            return
+        end if
+        m.textEditBoxColor = textEditBox.textColor
+        rect = textEditBox.boundingRect()
+        m.arabicPadding = 18
+        label = CreateObject("roSGNode", "Label")
+        label.translation = [rect.x + m.arabicPadding, rect.y]
+        label.width = rect.width - 2 * m.arabicPadding
+        label.height = rect.height
+        label.vertAlign = "center"
+        label.horizAlign = "right"
+        label.color = m.textEditBoxColor
+        label.font = FontUtils.GetArabicScriptFont(26, false)
+        m.top.appendChild(label)
+        m.arabicLabel = label
+    end if
+
+    if not hasArabic
+        textEditBox.textColor = m.textEditBoxColor
+        m.arabicLabel.visible = false
+        return
+    end if
+
+    textEditBox.textColor = "#20202000"
+    m.arabicLabel.visible = true
+    m.arabicLabel.text = TailThatFits(text, m.arabicLabel.width)
+end function
+
+' The end of the text (what was typed last), shaped and in drawing order, as wide as fits.
+function TailThatFits(text as string, width as float) as string
+    context = { size: 26, bold: false }
+    shaped = ArabicText.Shape(text)
+    visual = ArabicText.ToVisual(shaped)
+    if FontUtils.MeasureArabicText(visual, context) <= width
+        return visual
+    end if
+    while shaped.Len() > 1
+        shaped = shaped.Mid(1)
+        ' The start was cut: the ellipsis goes at the start (the right-hand end).
+        visual = ArabicText.ToVisual("…" + shaped)
+        if FontUtils.MeasureArabicText(visual, context) <= width
+            return visual
+        end if
+    end while
+    return visual
 end function
 
 function keySelected(key as string) as boolean

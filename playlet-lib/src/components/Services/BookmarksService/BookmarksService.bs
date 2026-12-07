@@ -231,119 +231,22 @@ function GetContextMenuOptionsForItem(item as object) as object
     return options
 end function
 
-function GetMenuForVideo(videoNode as object) as object
-    videoId = videoNode.videoId
-    if StringUtils.IsNullOrEmpty(videoId)
-        return []
-    end if
-
-    menu = []
-    bookmark = m.top.content.findNode(videoId)
-    isInBookmarks = bookmark <> invalid
-    if isInBookmarks
-        bookmarkGroup = bookmark.getParent()
-        title = Tr(Locale.ContextMenu.RemoveFromBookmarks).Replace("%1", `"${bookmarkGroup.title}"`)
-        item = ContextMenuUtils.CreateOption(title, m.top, "RemoveBookmark", [videoId])
-        menu.push(item)
-    else
-        ' "Videos" exists in feed
-        group = Tr(Locale.Feed.Videos)
-        title = Tr(Locale.ContextMenu.AddToBookmark).Replace("%1", `"${group}"`)
-        item = ContextMenuUtils.CreateOption(title, m.top, "AddVideoBookmark", [videoId, group])
-        menu.push(item)
-    end if
-    return menu
+function GetMenuForVideo(_videoNode as object) as object
+    ' UBB has no Bookmarks screen, so nothing offers to add or remove a bookmark.
+    return []
 end function
 
-function GetMenuForPlaylist(playlistNode as object) as object
-    playlistId = playlistNode.playlistId
-    if StringUtils.IsNullOrEmpty(playlistId) or playlistId.StartsWith("IV")
-        return []
-    end if
-
-    menu = []
-    bookmark = m.top.content.findNode(playlistId)
-    isInBookmarks = bookmark <> invalid
-    if isInBookmarks
-        bookmarkGroup = bookmark.getParent()
-        title = Tr(Locale.ContextMenu.RemoveFromBookmarks).Replace("%1", `"${bookmarkGroup.title}"`)
-        item = ContextMenuUtils.CreateOption(title, m.top, "RemoveBookmark", [playlistId])
-        menu.push(item)
-    else
-        ' "Playlists" exists in feed
-        group = Tr(Locale.Feed.Playlists)
-        title = Tr(Locale.ContextMenu.AddToBookmark).Replace("%1", `"${group}"`)
-        item = ContextMenuUtils.CreateOption(title, m.top, "AddPlaylistBookmark", [playlistId, group])
-        menu.push(item)
-
-        title = Tr(Locale.ContextMenu.AddToBookmark).Replace("%1", `"${playlistNode.title}"`)
-        item = ContextMenuUtils.CreateOption(title, m.top, "AddPlaylistBookmarkWithSpread", [playlistId, playlistNode.title])
-        menu.push(item)
-    end if
-    return menu
+function GetMenuForPlaylist(_playlistNode as object) as object
+    ' UBB has no Bookmarks screen, so nothing offers to add or remove a bookmark.
+    return []
 end function
 
-function GetMenuForChannel(channelNode as object) as object
-    authorId = channelNode.authorId
-    if StringUtils.IsNullOrEmpty(authorId)
-        return []
-    end if
-
-    menu = []
-    bookmark = m.top.content.findNode(authorId)
-    isInBookmarks = bookmark <> invalid
-    if isInBookmarks
-        bookmarkGroup = bookmark.getParent()
-        title = Tr(Locale.ContextMenu.RemoveFromBookmarks).Replace("%1", `"${bookmarkGroup.title}"`)
-        item = ContextMenuUtils.CreateOption(title, m.top, "RemoveBookmark", [authorId])
-        menu.push(item)
-    else
-        group = Tr(Locale.Bookmarks.Channels)
-        title = Tr(Locale.ContextMenu.AddToBookmark).Replace("%1", `"${group}"`)
-        item = ContextMenuUtils.CreateOption(title, m.top, "AddChannelBookmark", [authorId, group])
-        menu.push(item)
-
-        title = Tr(Locale.ContextMenu.AddToBookmark).Replace("%1", `"${channelNode._author}"`)
-        item = ContextMenuUtils.CreateOption(title, m.top, "AddChannelBookmarkWithSpread", [authorId, channelNode._author])
-        menu.push(item)
-    end if
-    return menu
+function GetMenuForChannel(_channelNode as object) as object
+    ' UBB has no Bookmarks screen, so nothing offers to add or remove a bookmark.
+    return []
 end function
 
-function GetMenuForParentFeedSource(itemNode as object) as object
-    if itemNode = invalid
-        return []
-    end if
-    if itemNode.type <> "video" and itemNode.type <> "playlist" and itemNode.type <> "channel"
-        return []
-    end if
-    if not IsInt(itemNode.feedSourcesIndex) or itemNode.feedSourcesIndex = -1
-        return []
-    end if
-    feedContentNode = itemNode.getParent()
-    if feedContentNode = invalid or feedContentNode.subtype() <> "FeedContentNode"
-        return []
-    end if
-
-    feedSource = feedContentNode.feedSources[itemNode.feedSourcesIndex]
-    if StringUtils.IsNullOrEmpty(feedSource.title) or StringUtils.IsNullOrEmpty(feedSource.id)
-        return []
-    end if
-
-    feedSourceTitle = feedSource.title
-    feedSourceId = feedSource.id
-
-    menu = []
-    isInBookmarks = m.top.content.findNode(feedSourceId) <> invalid
-
-    if isInBookmarks
-        title = Tr(Locale.ContextMenu.RemoveFromBookmarks).Replace("%1", `"${feedSourceTitle}"`)
-        item = ContextMenuUtils.CreateOption(title, m.top, "RemoveBookmark", [feedSourceId])
-        menu.push(item)
-    else
-        title = Tr(Locale.ContextMenu.AddToBookmark).Replace("%1", `"${feedSourceTitle}"`)
-        item = ContextMenuUtils.CreateOption(title, m.top, "AddFeedSourceBookmark", [feedSource, feedSourceId, feedSourceTitle])
-        menu.push(item)
-    end if
-    return menu
+function GetMenuForParentFeedSource(_itemNode as object) as object
+    ' UBB has no Bookmarks screen, so nothing offers to add or remove a bookmark.
+    return []
 end function

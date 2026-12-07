@@ -22,7 +22,7 @@
             width="400"
             text="Press 'OK' for details"
             translation="[660,12]">
-            <Font role="font" uri="font:SystemFontFile" size="20" />
+            <Font role="font" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="20" />
         </Label>
     </children>
 </component>

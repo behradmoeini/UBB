@@ -195,6 +195,9 @@ function CreateRokuComponent(item as object, container as object) as object
     if node.hasField("description")
         node.description = Tr(item.description)
     end if
+    if node.hasField("screen") and item.screen <> invalid
+        node.screen = item.screen
+    end if
     return node
 end function
 

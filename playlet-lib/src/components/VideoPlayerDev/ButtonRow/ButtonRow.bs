@@ -1,22 +1,77 @@
 import "pkg:/components/VideoPlayerDev/TransportController.bs"
 import "pkg:/source/utils/Types.bs"
 
-' Trackbar track spans x=68..1212: right cluster right-aligns to 1212, center cluster centers on 640.
-const ROW_Y = 560
-const BUTTON_WIDTH = 42
-const BUTTON_SPACING = 20
+' The row sits just above the seek line (TrickPlayBar at y 632, x 68..1212). Button centres are on ROW_Y; the
+' middle group is centred on the screen, the mini player lines up with the bar's right end. The focused
+' button's name shows above it, so nothing crowds the bar.
+const ROW_Y = 590
+const SLOT = 64
+const SIZE = 40
+const PLAY_SIZE = 48
 const SCREEN_CENTER_X = 640
-const TRACKBAR_RIGHT_X = 1212
+const RIGHT_X = 1192
+const ICON_BASE = "pkg:/images/icons/player/hg/"
 
 function Init()
-    ' Focus order MUST match PlayerCoordinatorLogic.PlayerButton (playPause=0, minimize=1).
-    m.buttons = [
-        m.top.findNode("PlayPauseButton")
-        m.top.findNode("MinimizeButton")
-    ]
-    m.centerCluster = m.top.findNode("CenterCluster")
-    m.rightCluster = m.top.findNode("RightCluster")
-    LayoutClusters()
+    ' Focus order MUST match PlayerCoordinatorLogic.PlayerButton.
+    m.kinds = ["back", "play", "fwd", "next", "minimize"]
+    m.names = {
+        back: "10s back"
+        fwd: "10s forward"
+        next: "Next"
+        minimize: "Mini player"
+    }
+    m.icons = {
+        back: ICON_BASE + "back10.png"
+        fwd: ICON_BASE + "fwd10.png"
+        next: ICON_BASE + "next.png"
+        minimize: "pkg:/images/icons/player/minimize.png"
+    }
+    m.nudgeAnim = m.top.findNode("nudgeAnim")
+    m.nudgeScale = m.top.findNode("nudgeScale")
+    nameFont = m.top.findNode("nameFont")
+
+    group = m.top.findNode("buttons")
+    m.buttons = []
+    middleCount = m.kinds.Count() - 1
+    x0 = SCREEN_CENTER_X - middleCount * SLOT / 2
+    for i = 0 to m.kinds.Count() - 1
+        kind = m.kinds[i]
+        buttonSize = SIZE
+        if kind = "play"
+            buttonSize = PLAY_SIZE
+        end if
+        node = group.createChild("Group")
+        node.id = "button_" + kind
+        if kind = "minimize"
+            node.translation = [RIGHT_X, ROW_Y]
+        else
+            node.translation = [x0 + i * SLOT + SLOT / 2, ROW_Y]
+        end if
+        disc = node.createChild("Poster")
+        disc.uri = ICON_BASE + "circle.png"
+        disc.width = buttonSize
+        disc.height = buttonSize
+        disc.translation = [-buttonSize / 2, -buttonSize / 2]
+        iconSize = Int(buttonSize * 0.55)
+        icon = node.createChild("Poster")
+        icon.width = iconSize
+        icon.height = iconSize
+        icon.translation = [-iconSize / 2, -iconSize / 2]
+        if m.icons[kind] <> invalid
+            icon.uri = m.icons[kind]
+        end if
+        name = node.createChild("Label")
+        name.font = nameFont
+        name.width = 140
+        name.height = 24
+        name.vertAlign = "bottom"
+        name.horizAlign = "center"
+        name.translation = [-70, -buttonSize / 2 - 30]
+        name.color = "#EBEBEBFF"
+        name.visible = false
+        m.buttons.push({ kind: kind, node: node, disc: disc, icon: icon, name: name })
+    end for
     m.top.buttonCount = m.buttons.Count() ' coordinator reads this to clamp focus
 
     for each field in ["transportMode", "rowFocused", "focusedIndex", "playing"]
@@ -26,35 +81,15 @@ function Init()
     Repaint()
 end function
 
-' Forward the nudge to the focused button (an out-of-range focusedIndex indexes to invalid -> no-op).
+' Pulse the focused button (an out-of-range focusedIndex is a no-op).
 function OnNudge() as void
-    button = m.buttons[m.top.focusedIndex]
-    if button <> invalid
-        button.nudge = true
+    index = m.top.focusedIndex
+    if index < 0 or index >= m.buttons.Count()
+        return
     end if
-end function
-
-' Position the buttons inside each cluster and the clusters on screen, all from child count, so adding a
-' button auto-positions without hardcoded offsets.
-function LayoutClusters() as void
-    LayoutButtons(m.centerCluster)
-    LayoutButtons(m.rightCluster)
-    m.centerCluster.translation = [SCREEN_CENTER_X - ClusterWidth(m.centerCluster) / 2, ROW_Y]
-    m.rightCluster.translation = [TRACKBAR_RIGHT_X - ClusterWidth(m.rightCluster), ROW_Y]
-end function
-
-function LayoutButtons(cluster as object) as void
-    for i = 0 to cluster.getChildCount() - 1
-        cluster.getChild(i).translation = [i * (BUTTON_WIDTH + BUTTON_SPACING), 0]
-    end for
-end function
-
-function ClusterWidth(cluster as object) as integer
-    n = cluster.getChildCount()
-    if n <= 0
-        return 0
-    end if
-    return n * BUTTON_WIDTH + (n - 1) * BUTTON_SPACING
+    m.nudgeScale.fieldToInterp = "button_" + m.buttons[index].kind + ".scale"
+    m.nudgeAnim.control = "stop"
+    m.nudgeAnim.control = "start"
 end function
 
 function Repaint() as void
@@ -62,9 +97,32 @@ function Repaint() as void
     ' fades the parent group, so visible=true with a hidden parent stays unpainted.
     m.top.visible = (m.top.transportMode = TransportController.Mode.Idle)
 
-    m.buttons[0].toggleState = not m.top.playing ' toggleState false = play icon, true = pause icon
-
     for i = 0 to m.buttons.Count() - 1
-        m.buttons[i].focused = m.top.rowFocused and i = m.top.focusedIndex
+        b = m.buttons[i]
+        focused = m.top.rowFocused and i = m.top.focusedIndex
+        if b.kind = "play"
+            if m.top.playing
+                b.icon.uri = ICON_BASE + "pause.png"
+                b.name.text = "Pause"
+            else
+                b.icon.uri = ICON_BASE + "play.png"
+                b.name.text = "Play"
+            end if
+        else
+            b.name.text = m.names[b.kind]
+        end if
+        b.name.visible = focused
+        if focused or b.kind = "play"
+            b.disc.blendColor = "#EBEBEBFF"
+            b.icon.blendColor = "#181818FF"
+        else
+            b.disc.blendColor = "#EBEBEB00"
+            b.icon.blendColor = "#EBEBEBFF"
+        end if
+        if focused
+            b.node.scale = [1.08, 1.08]
+        else
+            b.node.scale = [1, 1]
+        end if
     end for
 end function

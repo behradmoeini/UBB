@@ -11,6 +11,7 @@ import "pkg:/components/VideoPlayerDev/SponsorBlockController.bs"
 import "pkg:/components/VideoPlayerDev/TransportController.bs"
 import "pkg:/components/VideoPlayerDev/VideoNode.bs"
 import "pkg:/components/VideoQueue/VideoQueueUtils.bs"
+import "pkg:/source/utils/FontUtils.bs"
 import "pkg:/source/utils/Locale.bs"
 import "pkg:/source/utils/Logging.bs"
 import "pkg:/source/utils/RemoteKeys.bs"
@@ -67,7 +68,7 @@ function Initialize()
     m.firstFrameSeen = false
     m.showFullScreenHint = false
     m.focusTarget = PlayerCoordinatorLogic.FocusTarget.Bar
-    m.focusedButton = 0
+    m.focusedButton = PlayerCoordinatorLogic.PlayerButton.PlayPause
     m.armedTimerId = TransportController.Timer.None ' which module timer the single transportTimer holds
     m.lastCommitSeq = 0
     m.lastFinishSeq = 0
@@ -549,11 +550,42 @@ end function
 function ActivateButton(index as integer) as void
     if index = PlayerCoordinatorLogic.PlayerButton.PlayPause
         TogglePlayPause()
+    else if index = PlayerCoordinatorLogic.PlayerButton.Back
+        SeekBy(-10000)
+    else if index = PlayerCoordinatorLogic.PlayerButton.Forward
+        SeekBy(10000)
+    else if index = PlayerCoordinatorLogic.PlayerButton.NextVideo
+        if not VideoQueueUtils.PlayNext(m.videoQueue, m.invidious, m.preferences)
+            m.buttonRow.nudge = true ' nothing to play next
+        end if
     else if index = PlayerCoordinatorLogic.PlayerButton.Minimize
         MinimizeReset()
         VideoQueueUtils.ToggleVideoPictureInPicture(m.videoQueue)
     end if
     SyncFocus()
+end function
+
+' The 10 s back / forward buttons: a plain seek from the playhead, kept inside the video. A seek while paused
+' keeps the pause (the device resumes on any seek, so re-pause on the playing edge, as a keep-playing seek
+' does). Live has no fixed end to step inside, so the press only pulses the button.
+function SeekBy(deltaMs as integer) as void
+    if m.transport.isLive
+        m.buttonRow.nudge = true
+        return
+    end if
+    durationMs = Int(m.top.duration * 1000)
+    targetMs = Int(m.top.position * 1000) + deltaMs
+    if durationMs > 0 and targetMs > durationMs - 1000
+        targetMs = durationMs - 1000
+    end if
+    if targetMs < 0
+        targetMs = 0
+    end if
+    if m.top.state = VideoState.Paused
+        m.repauseAfterSeek = true
+    end if
+    ApplySeek(targetMs)
+    ArmAutoHide()
 end function
 
 ' Push the focus state to the renderers. The button row highlights its focused button while the BUTTON tier
@@ -1373,11 +1405,13 @@ function UpdateOverlayMeta() as void
     end if
     title = ValidString(content.title)
     secondaryTitle = ValidString(content.secondaryTitle)
-    m.titleLabel.text = title
-    m.secondaryTitleLabel.text = secondaryTitle
+    FontUtils.SetText(m.titleLabel, title, 30, true)
+    FontUtils.SetText(m.secondaryTitleLabel, secondaryTitle, 24, false)
     ' the loading overlay shows the same title + secondary title while loading.
     m.spinner.title = title
     m.spinner.secondaryTitle = secondaryTitle
+    FontUtils.SetText(m.spinner.findNode("loadingTitleLabel"), title, 30, true)
+    FontUtils.SetText(m.spinner.findNode("loadingSecondaryTitleLabel"), secondaryTitle, 24, false)
 end function
 
 '-------------------------------------------------------------------------------
@@ -1525,7 +1559,9 @@ function OnClose() as void
     m.liveBadgeHold.control = "stop"
     m.liveEdgeClock.control = "stop"
     m.fullScreenHintTimer.control = "stop"
-    m.clock.dispose = true
+    if m.clock <> invalid
+        m.clock.dispose = true
+    end if
 
     if m.videoContentJob <> invalid
         m.videoContentJob.cancel = true

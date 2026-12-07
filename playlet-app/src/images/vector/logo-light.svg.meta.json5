@@ -1,23 +1,23 @@
 {
-  inputHash: '8e4c9e1a97580ad21c77aa062c7f9871',
+  inputHash: 'c2a5161353a75a9b4502731c935ad281',
   outputs: [
     {
       outputFilePath: 'images/channel-poster_fhd.png',
-      outputHash: '122b2f0e376fdca0b3857338fcc2fb4c',
+      outputHash: '744a1f718146011fb1ac7d6786430614',
       width: 540,
       height: 405,
       background: '#EBEBEB',
     },
     {
       outputFilePath: 'images/channel-poster_hd.png',
-      outputHash: 'b6451563de72cf84f62465645f2ef931',
+      outputHash: '8b3cb9a420c258addd6b6888fcc6bd4e',
       width: 290,
       height: 218,
       background: '#EBEBEB',
     },
     {
       outputFilePath: 'images/channel-poster_sd.png',
-      outputHash: '7248fd3a81f5a5b07cb6b9ceb0b6a801',
+      outputHash: '455a3e96a38ef6fef9dbd82dbbc7bef8',
       width: 246,
       height: 140,
       background: '#EBEBEB',

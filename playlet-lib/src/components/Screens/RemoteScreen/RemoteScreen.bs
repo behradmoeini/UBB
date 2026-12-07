@@ -28,13 +28,13 @@ function Init()
     m.wifiInstructionWithDeviceNameLabel.drawingStyles = {
         "Bold": {
             "fontSize": 22
-            "fontUri": "font:MediumSystemFontFile"
-            "color": "#DDDDDDFF"
+            "fontUri": "pkg:/fonts/Vazirmatn-Medium.ttf"
+            "color": "#EBEBEBFF"
         }
         "default": {
             "fontSize": 22
-            "fontUri": "font:SystemFontFile"
-            "color": "#DDDDDDFF"
+            "fontUri": "pkg:/fonts/Vazirmatn-Regular.ttf"
+            "color": "#EBEBEBFF"
         }
     }
 end function
@@ -45,8 +45,10 @@ function OnNodeReady()
     SetNavigation(m.linkWithTvButton, RemoteKeys.Up, m.linkWithWifiButton)
     SetNavigation(m.linkWithWifiButton, RemoteKeys.Up, m.webAppButton)
 
-    SetNavigation(invalid, RemoteKeys.Back, m.navBar)
-    SetNavigation(invalid, RemoteKeys.Left, m.navBar)
+    if not m.top.embedded
+        SetNavigation(invalid, RemoteKeys.Back, m.navBar)
+        SetNavigation(invalid, RemoteKeys.Left, m.navBar)
+    end if
 
     address = m.webserver@.GetServerAddress()
     isValidAddress = not StringUtils.IsNullOrEmpty(address)
@@ -104,6 +106,10 @@ function OnButtonSizeChange()
 end function
 
 function OnKeyEvent(key as string, press as boolean) as boolean
+    if m.top.embedded and press and key = RemoteKeys.Back
+        m.top.getScene().findNode("AppController")@.PopScreen()
+        return true
+    end if
     navigation = NavigationKeyHandler(key, press)
     if navigation.handled
         ShowTab(navigation.node)

@@ -1,0 +1,23 @@
+<component name="OpenScreenControl" extends="LayoutGroup" includes="Focus">
+    <!-- A settings row that opens a whole screen (Remote, About) on top of Settings. Back closes it. -->
+    <interface>
+        <field id="displayText" type="string" alias="Button.text" />
+        <field id="description" type="string" alias="DescriptionLabel.text" />
+        <field id="screen" type="string" />
+        <function name="BindPreference" />
+    </interface>
+    <children>
+        <ButtonEx
+            id="Button"
+            iconVisible="false"
+            minWidth="300"
+            height="50"
+            padding="[30,30]" />
+        <Label id="DescriptionLabel"
+            width="450"
+            color="0xaaaaaaff"
+            wrap="true">
+            <Font role="font" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="18" />
+        </Label>
+    </children>
+</component>

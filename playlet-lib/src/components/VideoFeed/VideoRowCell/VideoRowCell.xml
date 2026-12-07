@@ -11,57 +11,71 @@
         <field id="percentDurationWatched" type="float" onChange="OnPercentDurationWatched" />
     </interface>
     <children>
-        <Font id="smallestSystemFont" uri="font:SystemFontFile" size="18" />
-        <Font id="smallestBoldSystemFont" uri="font:MediumSystemFontFile" size="18" />
+        <Font id="smallestSystemFont" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="18" />
+        <Font id="smallestBoldSystemFont" uri="pkg:/fonts/Vazirmatn-Medium.ttf" size="18" />
 
         <LayoutGroup
-            itemSpacings="[24,5,5]">
+            itemSpacings="[12,4,4]">
             <Poster
                 id="thumbnail"
                 loadDisplayMode="scaleToZoom"
                 width="350"
                 height="196"
                 failedBitmapUri="pkg:/images/thumbnail-missing.jpg">
-                <Rectangle
+                <Poster
                     id="durationRect"
+                    uri="pkg:/images/badge.$$RES$$.9.png"
                     width="60"
                     height="26"
-                    color="0x000000"
-                    opacity="0.8"
-                    translation="[290, 162]">
+                    blendColor="#161616CC"
+                    translation="[282, 162]">
                     <Label
                         height="26"
                         id="durationLabel"
                         horizAlign="center"
                         vertAlign="center"
-                        font="font:SmallestSystemFont"
-                        translation="[8, 0]" />
-                </Rectangle>
+                       
+                        translation="[8, 0]">
+                        <Font role="font" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="17" />
+                    </Label>
+                </Poster>
                 <Rectangle
                     id="progressRect"
                     width="350"
                     height="5"
-                    color="#FF0000"
+                    color="#FF0033"
                     translation="[0, 192]"
                     scale="[0, 1]">
                 </Rectangle>
+                <!-- rounds the thumbnail's corners: the page colour outside a 10px radius -->
+                <Poster
+                    uri="pkg:/images/thumb-corners.$$RES$$.9.png"
+                    width="350"
+                    height="196" />
             </Poster>
             <Label
                 id="titleLabel"
+                color="#F1F1F1FF"
                 width="350"
-                font="font:SmallestBoldSystemFont"
+                lineSpacing="-10"
                 maxLines="2"
-                wrap="true" />
+                wrap="true">
+                <Font role="font" uri="pkg:/fonts/Vazirmatn-Medium.ttf" size="18" />
+            </Label>
             <Label
                 id="authorLabel"
+                color="#AAAAAAFF"
                 width="350"
-                height="25"
-                font="font:SmallestSystemFont" />
+                height="25">
+                <Font role="font" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="17" />
+            </Label>
             <Label
                 id="viewCountDateLabel"
+                color="#AAAAAAFF"
                 width="350"
-                height="25"
-                font="font:SmallestSystemFont" />
+                height="25">
+                <Font role="font" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="17" />
+            </Label>
         </LayoutGroup>
     </children>
 </component>

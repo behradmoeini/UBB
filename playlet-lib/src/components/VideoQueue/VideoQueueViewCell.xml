@@ -29,22 +29,26 @@
                     id="durationLabel"
                     horizAlign="center"
                     vertAlign="center"
-                    font="font:SmallestSystemFont"
-                    translation="[8, 0]" />
+                   
+                    translation="[8, 0]">
+                    <Font role="font" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="17" />
+                </Label>
             </Rectangle>
         </Poster>
         <Poster
             id="highlightPoster"
-            blendColor="0xFF1C30"
+            blendColor="0xFF0033"
             uri="pkg:/images/queue-highlight.$$RES$$.9.png"
             width="164"
             height="94" />
         <Label
             id="titleLabel"
             width="260"
-            font="font:SmallestBoldSystemFont"
+           
             maxLines="3"
             wrap="true"
-            translation="[172,2]" />
+            translation="[172,2]">
+            <Font role="font" uri="pkg:/fonts/Vazirmatn-Medium.ttf" size="17" />
+        </Label>
     </children>
 </component>

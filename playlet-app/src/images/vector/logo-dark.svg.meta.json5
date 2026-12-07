@@ -1,26 +1,26 @@
 {
-  inputHash: '887aa1e9393a8d83fcc7ec66f58e2e24',
+  inputHash: 'f16425c6b06cd3b202f2c6430a88e4c6',
   outputs: [
     {
       outputFilePath: 'images/splash-screen_fhd.jpg',
-      outputHash: 'f91726de595e4f1d10c9e8709294a5e3',
+      outputHash: 'e5c1f8b2365a2cca0c4d4f2a07a07a8f',
       width: 1920,
       height: 1080,
-      background: '#242424',
+      background: '#181818',
     },
     {
       outputFilePath: 'images/splash-screen_hd.jpg',
-      outputHash: '5db4b9856a7652b82c74453df0d90cc0',
+      outputHash: 'd462078f8a7c92b4676eb817a2d8e4dc',
       width: 1280,
       height: 720,
-      background: '#242424',
+      background: '#181818',
     },
     {
       outputFilePath: 'images/splash-screen_sd.jpg',
-      outputHash: '44af2866a8330e4a31a041e11f521dfe',
+      outputHash: 'b377501dc1f6a02d3786f4b5a801b10f',
       width: 720,
       height: 480,
-      background: '#242424',
+      background: '#181818',
     },
   ],
 }

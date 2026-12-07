@@ -1,0 +1,121 @@
+// Persian. Roku cannot draw Persian letters on keys, so each letter key is an icon
+// (made by tools/make-fa-keyboard-icons.js, copied to tmp:/kb-fa by SearchKeyboard).
+{
+  keyboardWidthHD: 384,
+  keyboardHeightHD: 472,
+  sections: [
+    {
+      grids: [
+        {
+          rows: [
+            {
+              keys: [
+                {
+                  icon: "theme:DKB_ClearKeyBitmap",
+                  focusIcon: "theme:DKB_ClearKeyFocusBitmap",
+                  strOut: "clear",
+                },
+                {
+                  icon: "theme:DKB_SpaceKeyBitmap",
+                  focusIcon: "theme:DKB_SpaceKeyFocusBitmap",
+                  strOut: "space",
+                },
+                {
+                  icon: "theme:DKB_DeleteKeyBitmap",
+                  focusIcon: "theme:DKB_DeleteKeyFocusBitmap",
+                  autoRepeat: 1,
+                  strOut: "backspace",
+                },
+                {
+                  icon: "tmp:/globe-white.png",
+                  focusIcon: "tmp:/globe-black.png",
+                  strOut: "LanguageSelect",
+                },
+              ],
+            },
+            {
+              keys: [
+                { icon: "tmp:/kb-fa/0622-white.png", focusIcon: "tmp:/kb-fa/0622-black.png", strOut: "آ" },
+                { icon: "tmp:/kb-fa/0627-white.png", focusIcon: "tmp:/kb-fa/0627-black.png", strOut: "ا" },
+                { icon: "tmp:/kb-fa/0628-white.png", focusIcon: "tmp:/kb-fa/0628-black.png", strOut: "ب" },
+                { icon: "tmp:/kb-fa/067e-white.png", focusIcon: "tmp:/kb-fa/067e-black.png", strOut: "پ" },
+                { icon: "tmp:/kb-fa/062a-white.png", focusIcon: "tmp:/kb-fa/062a-black.png", strOut: "ت" },
+                { icon: "tmp:/kb-fa/062b-white.png", focusIcon: "tmp:/kb-fa/062b-black.png", strOut: "ث" },
+              ],
+            },
+            {
+              keys: [
+                { icon: "tmp:/kb-fa/062c-white.png", focusIcon: "tmp:/kb-fa/062c-black.png", strOut: "ج" },
+                { icon: "tmp:/kb-fa/0686-white.png", focusIcon: "tmp:/kb-fa/0686-black.png", strOut: "چ" },
+                { icon: "tmp:/kb-fa/062d-white.png", focusIcon: "tmp:/kb-fa/062d-black.png", strOut: "ح" },
+                { icon: "tmp:/kb-fa/062e-white.png", focusIcon: "tmp:/kb-fa/062e-black.png", strOut: "خ" },
+                { icon: "tmp:/kb-fa/062f-white.png", focusIcon: "tmp:/kb-fa/062f-black.png", strOut: "د" },
+                { icon: "tmp:/kb-fa/0630-white.png", focusIcon: "tmp:/kb-fa/0630-black.png", strOut: "ذ" },
+              ],
+            },
+            {
+              keys: [
+                { icon: "tmp:/kb-fa/0631-white.png", focusIcon: "tmp:/kb-fa/0631-black.png", strOut: "ر" },
+                { icon: "tmp:/kb-fa/0632-white.png", focusIcon: "tmp:/kb-fa/0632-black.png", strOut: "ز" },
+                { icon: "tmp:/kb-fa/0698-white.png", focusIcon: "tmp:/kb-fa/0698-black.png", strOut: "ژ" },
+                { icon: "tmp:/kb-fa/0633-white.png", focusIcon: "tmp:/kb-fa/0633-black.png", strOut: "س" },
+                { icon: "tmp:/kb-fa/0634-white.png", focusIcon: "tmp:/kb-fa/0634-black.png", strOut: "ش" },
+                { icon: "tmp:/kb-fa/0635-white.png", focusIcon: "tmp:/kb-fa/0635-black.png", strOut: "ص" },
+              ],
+            },
+            {
+              keys: [
+                { icon: "tmp:/kb-fa/0636-white.png", focusIcon: "tmp:/kb-fa/0636-black.png", strOut: "ض" },
+                { icon: "tmp:/kb-fa/0637-white.png", focusIcon: "tmp:/kb-fa/0637-black.png", strOut: "ط" },
+                { icon: "tmp:/kb-fa/0638-white.png", focusIcon: "tmp:/kb-fa/0638-black.png", strOut: "ظ" },
+                { icon: "tmp:/kb-fa/0639-white.png", focusIcon: "tmp:/kb-fa/0639-black.png", strOut: "ع" },
+                { icon: "tmp:/kb-fa/063a-white.png", focusIcon: "tmp:/kb-fa/063a-black.png", strOut: "غ" },
+                { icon: "tmp:/kb-fa/0641-white.png", focusIcon: "tmp:/kb-fa/0641-black.png", strOut: "ف" },
+              ],
+            },
+            {
+              keys: [
+                { icon: "tmp:/kb-fa/0642-white.png", focusIcon: "tmp:/kb-fa/0642-black.png", strOut: "ق" },
+                { icon: "tmp:/kb-fa/06a9-white.png", focusIcon: "tmp:/kb-fa/06a9-black.png", strOut: "ک" },
+                { icon: "tmp:/kb-fa/06af-white.png", focusIcon: "tmp:/kb-fa/06af-black.png", strOut: "گ" },
+                { icon: "tmp:/kb-fa/0644-white.png", focusIcon: "tmp:/kb-fa/0644-black.png", strOut: "ل" },
+                { icon: "tmp:/kb-fa/0645-white.png", focusIcon: "tmp:/kb-fa/0645-black.png", strOut: "م" },
+                { icon: "tmp:/kb-fa/0646-white.png", focusIcon: "tmp:/kb-fa/0646-black.png", strOut: "ن" },
+              ],
+            },
+            {
+              keys: [
+                { icon: "tmp:/kb-fa/0648-white.png", focusIcon: "tmp:/kb-fa/0648-black.png", strOut: "و" },
+                { icon: "tmp:/kb-fa/0647-white.png", focusIcon: "tmp:/kb-fa/0647-black.png", strOut: "ه" },
+                { icon: "tmp:/kb-fa/06cc-white.png", focusIcon: "tmp:/kb-fa/06cc-black.png", strOut: "ی" },
+                { icon: "tmp:/kb-fa/0626-white.png", focusIcon: "tmp:/kb-fa/0626-black.png", strOut: "ئ" },
+                { icon: "tmp:/kb-fa/0621-white.png", focusIcon: "tmp:/kb-fa/0621-black.png", strOut: "ء" },
+                {},
+              ],
+            },
+            {
+              keys: [
+                { label: "1" },
+                { label: "2" },
+                { label: "3" },
+                { label: "4" },
+                { label: "5" },
+                { label: "6" },
+              ],
+            },
+            {
+              keys: [
+                { label: "7" },
+                { label: "8" },
+                { label: "9" },
+                { label: "0" },
+                { label: "-" },
+                {},
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}

@@ -11,7 +11,7 @@
             <Poster
                 width="64"
                 height="64"
-                blendColor="#DDDDDDFF"
+                blendColor="#F1F1F1FF"
                 uri="pkg:/images/white-circle.png">
 
                 <CirclePoster
@@ -23,8 +23,12 @@
             </Poster>
 
             <LayoutGroup layoutDirection="vert" translation="[8, 0]" itemSpacings="[10]">
-                <Label id="text1Label" font="font:SmallestBoldSystemFont" />
-                <Label id="text2Label" font="font:SmallestSystemFont" />
+                <Label id="text1Label">
+                    <Font role="font" uri="pkg:/fonts/Vazirmatn-Medium.ttf" size="17" />
+                </Label>
+                <Label id="text2Label">
+                    <Font role="font" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="17" />
+                </Label>
             </LayoutGroup>
         </LayoutGroup>
     </children>

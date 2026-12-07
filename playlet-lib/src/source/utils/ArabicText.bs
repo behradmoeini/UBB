@@ -1,0 +1,450 @@
+' Roku draws text one glyph per character, left to right, with no shaping and no
+' bidirectional layout. Persian/Arabic text therefore shows unjoined letters in reverse
+' order. This module prepares such text for a Label:
+'   1. Shape: replace each letter with its joined form (Arabic Presentation Forms), so
+'      the font draws connected letters without needing OpenType shaping.
+'   2. Order: apply a simplified Unicode bidi algorithm, so the left-to-right drawing of
+'      the result reads correctly right to left (numbers and Latin words stay readable).
+'   3. Wrap: break lines ourselves, because the Label would wrap the reordered text from
+'      the wrong end.
+namespace ArabicText
+    const ELLIPSIS = "…"
+
+    ' Letter -> [isolated, final, initial, medial]. Right-joining letters have no
+    ' initial/medial form (0).
+    function GetForms() as object
+        if m._arabicTextForms <> invalid
+            return m._arabicTextForms
+        end if
+
+        rows = [
+            [&h0621, &hFE80, 0, 0, 0]
+            [&h0622, &hFE81, &hFE82, 0, 0]
+            [&h0623, &hFE83, &hFE84, 0, 0]
+            [&h0624, &hFE85, &hFE86, 0, 0]
+            [&h0625, &hFE87, &hFE88, 0, 0]
+            [&h0626, &hFE89, &hFE8A, &hFE8B, &hFE8C]
+            [&h0627, &hFE8D, &hFE8E, 0, 0]
+            [&h0628, &hFE8F, &hFE90, &hFE91, &hFE92]
+            [&h0629, &hFE93, &hFE94, 0, 0]
+            [&h062A, &hFE95, &hFE96, &hFE97, &hFE98]
+            [&h062B, &hFE99, &hFE9A, &hFE9B, &hFE9C]
+            [&h062C, &hFE9D, &hFE9E, &hFE9F, &hFEA0]
+            [&h062D, &hFEA1, &hFEA2, &hFEA3, &hFEA4]
+            [&h062E, &hFEA5, &hFEA6, &hFEA7, &hFEA8]
+            [&h062F, &hFEA9, &hFEAA, 0, 0]
+            [&h0630, &hFEAB, &hFEAC, 0, 0]
+            [&h0631, &hFEAD, &hFEAE, 0, 0]
+            [&h0632, &hFEAF, &hFEB0, 0, 0]
+            [&h0633, &hFEB1, &hFEB2, &hFEB3, &hFEB4]
+            [&h0634, &hFEB5, &hFEB6, &hFEB7, &hFEB8]
+            [&h0635, &hFEB9, &hFEBA, &hFEBB, &hFEBC]
+            [&h0636, &hFEBD, &hFEBE, &hFEBF, &hFEC0]
+            [&h0637, &hFEC1, &hFEC2, &hFEC3, &hFEC4]
+            [&h0638, &hFEC5, &hFEC6, &hFEC7, &hFEC8]
+            [&h0639, &hFEC9, &hFECA, &hFECB, &hFECC]
+            [&h063A, &hFECD, &hFECE, &hFECF, &hFED0]
+            [&h0640, &h0640, &h0640, &h0640, &h0640]
+            [&h0641, &hFED1, &hFED2, &hFED3, &hFED4]
+            [&h0642, &hFED5, &hFED6, &hFED7, &hFED8]
+            [&h0643, &hFED9, &hFEDA, &hFEDB, &hFEDC]
+            [&h0644, &hFEDD, &hFEDE, &hFEDF, &hFEE0]
+            [&h0645, &hFEE1, &hFEE2, &hFEE3, &hFEE4]
+            [&h0646, &hFEE5, &hFEE6, &hFEE7, &hFEE8]
+            [&h0647, &hFEE9, &hFEEA, &hFEEB, &hFEEC]
+            [&h0648, &hFEED, &hFEEE, 0, 0]
+            [&h0649, &hFEEF, &hFEF0, 0, 0]
+            [&h064A, &hFEF1, &hFEF2, &hFEF3, &hFEF4]
+            [&h067E, &hFB56, &hFB57, &hFB58, &hFB59]
+            [&h0686, &hFB7A, &hFB7B, &hFB7C, &hFB7D]
+            [&h0698, &hFB8A, &hFB8B, 0, 0]
+            [&h06A9, &hFB8E, &hFB8F, &hFB90, &hFB91]
+            [&h06AF, &hFB92, &hFB93, &hFB94, &hFB95]
+            [&h06C0, &hFBA4, &hFBA5, 0, 0]
+            [&h06CC, &hFBFC, &hFBFD, &hFBFE, &hFBFF]
+        ]
+
+        forms = {}
+        for each row in rows
+            forms[row[0].ToStr()] = [row[1], row[2], row[3], row[4]]
+        end for
+        m._arabicTextForms = forms
+        return forms
+    end function
+
+    ' Lam followed by an alef is drawn as one ligature: [isolated, final].
+    function GetLamAlef(alef as integer) as dynamic
+        if alef = &h0622
+            return [&hFEF5, &hFEF6]
+        else if alef = &h0623
+            return [&hFEF7, &hFEF8]
+        else if alef = &h0625
+            return [&hFEF9, &hFEFA]
+        else if alef = &h0627
+            return [&hFEFB, &hFEFC]
+        end if
+        return invalid
+    end function
+
+    function IsTransparent(c as integer) as boolean
+        return (c >= &h064B and c <= &h065F) or c = &h0670 or (c >= &h06D6 and c <= &h06ED)
+    end function
+
+    ' "D" dual-joining, "R" right-joining, "T" transparent (marks), "U" non-joining.
+    function JoiningType(c as integer, forms as object) as string
+        if IsTransparent(c)
+            return "T"
+        end if
+        if c = &h200D
+            return "D"
+        end if
+        form = forms[c.ToStr()]
+        if form = invalid
+            return "U"
+        end if
+        if form[2] <> 0
+            return "D"
+        end if
+        if form[1] <> 0
+            return "R"
+        end if
+        return "U"
+    end function
+
+    function ToCodes(text as string) as object
+        codes = []
+        length = text.Len()
+        for i = 0 to length - 1
+            codes.Push(Asc(text.Mid(i, 1)))
+        end for
+        return codes
+    end function
+
+    function FromCodes(codes as object) as string
+        text = ""
+        for each c in codes
+            text += Chr(c)
+        end for
+        return text
+    end function
+
+    ' Replace letters with their joined forms. ZWNJ/ZWJ only steer joining and are dropped.
+    function Shape(text as string) as string
+        forms = GetForms()
+        codes = ToCodes(text)
+        n = codes.Count()
+        types = []
+        for each c in codes
+            types.Push(JoiningType(c, forms))
+        end for
+
+        out = []
+        i = 0
+        while i < n
+            c = codes[i]
+            jt = types[i]
+            form = forms[c.ToStr()]
+            if c = &h200C or c = &h200D
+                i += 1
+            else if form = invalid
+                out.Push(c)
+                i += 1
+            else
+                p = i - 1
+                while p >= 0 and types[p] = "T"
+                    p -= 1
+                end while
+                joinPrev = p >= 0 and types[p] = "D" and (jt = "D" or jt = "R")
+
+                nx = i + 1
+                while nx < n and types[nx] = "T"
+                    nx += 1
+                end while
+
+                lamAlef = invalid
+                if c = &h0644 and nx < n
+                    lamAlef = GetLamAlef(codes[nx])
+                end if
+
+                if lamAlef <> invalid
+                    if joinPrev
+                        out.Push(lamAlef[1])
+                    else
+                        out.Push(lamAlef[0])
+                    end if
+                    for k = i + 1 to nx - 1
+                        out.Push(codes[k])
+                    end for
+                    i = nx + 1
+                else
+                    joinNext = nx < n and jt = "D" and (types[nx] = "D" or types[nx] = "R")
+                    shaped = form[0]
+                    if joinPrev and joinNext
+                        shaped = form[3]
+                    else if joinPrev
+                        shaped = form[1]
+                    else if joinNext
+                        shaped = form[2]
+                    end if
+                    if shaped = 0
+                        shaped = form[0]
+                    end if
+                    out.Push(shaped)
+                    i += 1
+                end if
+            end if
+        end while
+        return FromCodes(out)
+    end function
+
+    ' Bidi class: "R" (Arabic/Hebrew script), "L" (other letters), "EN" (digits), "N" (neutral).
+    function BidiClass(c as integer) as string
+        if (c >= &h30 and c <= &h39) or (c >= &h0660 and c <= &h0669) or (c >= &h06F0 and c <= &h06F9)
+            return "EN"
+        end if
+        if (c >= &h41 and c <= &h5A) or (c >= &h61 and c <= &h7A)
+            return "L"
+        end if
+        if c < &hC0 or c = &hD7 or c = &hF7
+            return "N"
+        end if
+        if (c >= &h0590 and c <= &h08FF) or (c >= &hFB1D and c <= &hFDFF) or (c >= &hFE70 and c <= &hFEFF)
+            return "R"
+        end if
+        if (c >= &h2000 and c <= &h2BFF) or (c >= &h3000 and c <= &h303F) or (c >= &hFE00 and c <= &hFE6F) or c >= &h1F000
+            return "N"
+        end if
+        return "L"
+    end function
+
+    function IsRtl(text as string) as boolean
+        codes = ToCodes(text)
+        for each c in codes
+            cls = BidiClass(c)
+            if cls = "R"
+                return true
+            else if cls = "L"
+                return false
+            end if
+        end for
+        return false
+    end function
+
+    function Mirror(c as integer) as integer
+        if c = &h28
+            return &h29
+        else if c = &h29
+            return &h28
+        else if c = &h5B
+            return &h5D
+        else if c = &h5D
+            return &h5B
+        else if c = &h7B
+            return &h7D
+        else if c = &h7D
+            return &h7B
+        else if c = &h3C
+            return &h3E
+        else if c = &h3E
+            return &h3C
+        end if
+        return c
+    end function
+
+    ' One line of shaped text, in logical order -> the same line in drawing (visual) order.
+    function ToVisual(text as string) as string
+        codes = ToCodes(text)
+        n = codes.Count()
+        if n = 0
+            return text
+        end if
+
+        classes = []
+        base = ""
+        for each c in codes
+            cls = BidiClass(c)
+            classes.Push(cls)
+            if base = "" and (cls = "R" or cls = "L")
+                base = cls
+            end if
+        end for
+        if base = ""
+            base = "L"
+        end if
+
+        ' W7: digits after Latin text belong to it; elsewhere they stay a number run.
+        res = []
+        lastStrong = base
+        for each cls in classes
+            if cls = "L" or cls = "R"
+                lastStrong = cls
+                res.Push(cls)
+            else if cls = "EN"
+                if lastStrong = "L"
+                    res.Push("L")
+                else
+                    res.Push("EN")
+                end if
+            else
+                res.Push("N")
+            end if
+        end for
+
+        ' A separator inside a number (1.5, 12:30, 1,000) is part of it.
+        for i = 1 to n - 2
+            if res[i] = "N" and res[i - 1] = "EN" and res[i + 1] = "EN"
+                c = codes[i]
+                if c = &h2E or c = &h2C or c = &h3A or c = &h2F or c = &h066B or c = &h066C
+                    res[i] = "EN"
+                end if
+            end if
+        end for
+
+        ' N1/N2: neutrals take the direction of their surroundings when both sides agree
+        ' (a number counts as right-to-left there), otherwise the paragraph direction.
+        i = 0
+        while i < n
+            if res[i] <> "N"
+                i += 1
+            else
+                start = i
+                while i < n and res[i] = "N"
+                    i += 1
+                end while
+                before = base
+                if start > 0
+                    before = res[start - 1]
+                    if before = "EN"
+                        before = "R"
+                    end if
+                end if
+                after = base
+                if i < n
+                    after = res[i]
+                    if after = "EN"
+                        after = "R"
+                    end if
+                end if
+                dir = base
+                if before = after
+                    dir = before
+                end if
+                for k = start to i - 1
+                    res[k] = dir
+                end for
+            end if
+        end while
+
+        levels = []
+        maxLevel = 0
+        for each r in res
+            level = 0
+            if base = "R"
+                if r = "R"
+                    level = 1
+                else
+                    level = 2
+                end if
+            else
+                if r = "R"
+                    level = 1
+                else if r = "EN"
+                    level = 2
+                end if
+            end if
+            levels.Push(level)
+            if level > maxLevel
+                maxLevel = level
+            end if
+        end for
+
+        ' L4: mirrored glyphs in right-to-left runs.
+        for i = 0 to n - 1
+            if levels[i] mod 2 = 1
+                codes[i] = Mirror(codes[i])
+            end if
+        end for
+
+        ' L2: from the highest level down to the lowest odd level, reverse every run at
+        ' that level or higher.
+        level = maxLevel
+        while level >= 1
+            i = 0
+            while i < n
+                if levels[i] < level
+                    i += 1
+                else
+                    start = i
+                    while i < n and levels[i] >= level
+                        i += 1
+                    end while
+                    a = start
+                    b = i - 1
+                    while a < b
+                        t = codes[a]
+                        codes[a] = codes[b]
+                        codes[b] = t
+                        t = levels[a]
+                        levels[a] = levels[b]
+                        levels[b] = t
+                        a += 1
+                        b -= 1
+                    end while
+                end if
+            end while
+            level -= 1
+        end while
+
+        return FromCodes(codes)
+    end function
+
+    ' Text ready for a Label: shaped, broken into at most maxLines lines no wider than
+    ' width (measure(line) -> width), each line in drawing order, joined with newlines.
+    function Layout(text as string, width as float, maxLines as integer, measure as function, measureContext as object) as string
+        shaped = Shape(text)
+        lines = []
+        for each paragraph in shaped.Split(Chr(10))
+            words = paragraph.Split(" ")
+            current = ""
+            for each word in words
+                if current = ""
+                    candidate = word
+                else
+                    candidate = current + " " + word
+                end if
+                if current <> "" and measure(ToVisual(candidate), measureContext) > width
+                    lines.Push(current)
+                    current = word
+                else
+                    current = candidate
+                end if
+            end for
+            lines.Push(current)
+        end for
+
+        if maxLines > 0 and lines.Count() > maxLines
+            kept = []
+            for i = 0 to maxLines - 1
+                kept.Push(lines[i])
+            end for
+            last = kept[maxLines - 1]
+            while true
+                candidate = last + ELLIPSIS
+                words = last.Split(" ")
+                if measure(ToVisual(candidate), measureContext) <= width or words.Count() < 2
+                    exit while
+                end if
+                words.Pop()
+                last = words.Join(" ")
+            end while
+            kept[maxLines - 1] = last + ELLIPSIS
+            lines = kept
+        end if
+
+        visual = []
+        for each line in lines
+            visual.Push(ToVisual(line))
+        end for
+        return visual.Join(Chr(10))
+    end function
+end namespace

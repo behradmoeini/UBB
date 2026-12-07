@@ -6,20 +6,33 @@
         <field id="feedFile" type="string" value="libpkg:/config/default_home_layout.yaml" />
     </interface>
     <children>
-        <VideoRowList
+        <!-- UBB: the home screen is Recommended only, as a grid that scrolls down. -->
+        <!-- section heading: a short red accent bar, then the title -->
+        <Rectangle
+            id="titleAccent"
+            translation="[90,44]"
+            width="5"
+            height="28"
+            color="#FF0033FF" />
+        <Label
+            id="titleLabel"
+            translation="[106,34]"
+            height="46"
+            vertAlign="center"
+            color="#F1F1F1FF"
+            text="Recommended">
+            <Font role="font" uri="pkg:/fonts/Vazirmatn-Bold.ttf" size="30" />
+        </Label>
+        <VideoGrid
             itemComponentName="RowCell"
             id="rowList"
-            translation="[0,50]"
+            translation="[90,100]"
+            numColumns="3"
             numRows="2"
-            rowitemSize="[[350,196]]"
-            rowItemSpacing="[[25,0]]"
-            itemSize="[1280,326]"
-            itemSpacing="[0,65]"
-            rowLabelOffset="[[90,20]]"
-            focusXOffset="[90]"
-            showRowLabel="[true]"
-            rowFocusAnimationStyle="floatingfocus"
-            variableWidthItems="true"
+            itemSize="[350,310]"
+            itemSpacing="[25,24]"
+            vertFocusAnimationStyle="floatingFocus"
+            drawFocusFeedback="true"
             focusBitmapUri="pkg:/images/focus-glow-padding-30.$$RES$$.9.png"
         />
     </children>

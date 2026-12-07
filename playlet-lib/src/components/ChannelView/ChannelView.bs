@@ -6,6 +6,7 @@ import "pkg:/components/JobSystem/JobSystem.bs"
 import "pkg:/components/Navigation/Navigation.bs"
 import "pkg:/source/utils/DisposableObserve.bs"
 import "pkg:/source/utils/FocusManagement.bs"
+import "pkg:/source/utils/FontUtils.bs"
 import "pkg:/source/utils/Locale.bs"
 import "pkg:/source/utils/Logging.bs"
 import "pkg:/source/utils/RemoteKeys.bs"
@@ -66,7 +67,7 @@ function OnContentSet() as void
     end if
 
     ' NOTE: "_author" not "author". See PlaylistContentNode.xml for explanation.
-    m.authorLabel.text = content._author
+    FontUtils.SetText(m.authorLabel, content._author, 24, true)
 
     subCountText = content.authorSubTitle
     if StringUtils.IsNullOrEmpty(subCountText)

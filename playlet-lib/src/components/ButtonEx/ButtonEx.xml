@@ -2,8 +2,8 @@
     <interface>
         <field id="text" type="string" alias="label.text" onChange="DoLayout" />
         <field id="textVisible" type="boolean" alias="label.visible" onChange="DoLayout" />
-        <field id="textColor" type="color" value="#DDDDDD" />
-        <field id="focusedTextColor" type="color" value="#262626" />
+        <field id="textColor" type="color" value="#F1F1F1" />
+        <field id="focusedTextColor" type="color" value="#181818" />
         <field id="disabledTextColor" type="color" value="#606060" />
         <field id="normalFontSize" type="integer" alias="normalFont.size" onChange="DoLayout" />
         <field id="boldFontSize" type="integer" alias="boldFont.size" onChange="DoLayout" />
@@ -14,13 +14,13 @@
         <field id="iconVisible" type="boolean" alias="icon.visible" onChange="DoLayout" />
         <field id="iconWidth" type="float" alias="icon.width" value="42" onChange="DoLayout" />
         <field id="iconHeight" type="float" alias="icon.height" value="42" onChange="DoLayout" />
-        <field id="iconColor" type="color" value="#DDDDDD" />
-        <field id="focusedIconColor" type="color" value="#262626" />
+        <field id="iconColor" type="color" value="#F1F1F1" />
+        <field id="focusedIconColor" type="color" value="#181818" />
         <field id="disabledIconColor" type="color" value="#606060" />
 
-        <field id="backgroundColor" type="color" value="#3C3C3C" />
-        <field id="focusedBackgroundColor" type="color" value="#DDDDDD" />
-        <field id="disabledBackgroundColor" type="color" value="#292929" />
+        <field id="backgroundColor" type="color" value="#272727" />
+        <field id="focusedBackgroundColor" type="color" value="#F1F1F1" />
+        <field id="disabledBackgroundColor" type="color" value="#202020" />
 
         <field id="width" type="float" alias="background.width" onChange="DoLayout" />
         <field id="minWidth" type="float" onChange="DoLayout" />
@@ -33,8 +33,8 @@
         <field id="buttonFocused" type="boolean" onChange="OnButtonFocused" />
     </interface>
     <children>
-        <Font id="normalFont" uri="font:SystemFontFile" size="24" />
-        <Font id="boldFont" uri="font:MediumSystemFontFile" size="24" />
+        <Font id="normalFont" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="24" />
+        <Font id="boldFont" uri="pkg:/fonts/Vazirmatn-Medium.ttf" size="24" />
         <Group id="anchor">
             <Poster
                 id="background"

@@ -94,8 +94,9 @@ function SetDurationLabel(text as string, bgColor as string, bgOpacity as float,
     size = label.localBoundingRect()
 
     rect.width = size.width + 16
-    rect.translation = [rectParent.width - rect.width, rect.translation[1]]
-    rect.color = bgColor
+    ' a rounded badge, kept clear of the thumbnail's rounded corner
+    rect.translation = [rectParent.width - rect.width - 8, rect.translation[1]]
+    rect.blendColor = bgColor
     rect.opacity = bgOpacity
 end function
 

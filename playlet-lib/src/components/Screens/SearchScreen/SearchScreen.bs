@@ -3,9 +3,11 @@ import "pkg:/components/JobSystem/Jobs.bs"
 import "pkg:/components/JobSystem/JobSystem.bs"
 import "pkg:/components/Navigation/Navigation.bs"
 import "pkg:/components/Services/SearchHistory/SearchHistoryUtils.bs"
+import "pkg:/source/utils/ArabicText.bs"
 import "pkg:/source/utils/CryptoUtils.bs"
 import "pkg:/source/utils/ErrorUtils.bs"
 import "pkg:/source/utils/FocusManagement.bs"
+import "pkg:/source/utils/FontUtils.bs"
 import "pkg:/source/utils/LoadingScreen.bs"
 import "pkg:/source/utils/Locale.bs"
 import "pkg:/source/utils/Logging.bs"
@@ -144,11 +146,59 @@ function OnSearchSuggestions(event as object) as void
     if buttonFocused >= m.suggestions.buttons.Count()
         buttonFocused = m.suggestions.buttons.Count() - 1
     end if
-    m.suggestions.buttons = suggestions
+    ' The buttons show Persian suggestions shaped (see ArabicText.bs); searching uses the
+    ' original text, kept in m.suggestionTexts.
+    m.suggestionTexts = suggestions
+    m.suggestions.buttons = SuggestionLabels(suggestions)
     if buttonFocused <> -1
         m.suggestions.focusButton = buttonFocused
     end if
     m.suggestions.focusable = m.suggestions.buttons.Count() > 0
+end function
+
+function SuggestionLabels(suggestions as object) as object
+    hasArabic = false
+    for each suggestion in suggestions
+        if FontUtils.ContainsArabicScript(suggestion)
+            hasArabic = true
+            exit for
+        end if
+    end for
+
+    if not hasArabic
+        if m.defaultSuggestionFont <> invalid
+            m.suggestions.textFont = m.defaultSuggestionFont
+            m.suggestions.focusedTextFont = m.defaultSuggestionFocusedFont
+        end if
+        return suggestions
+    end if
+
+    if m.defaultSuggestionFont = invalid
+        m.defaultSuggestionFont = m.suggestions.textFont
+        m.defaultSuggestionFocusedFont = m.suggestions.focusedTextFont
+    end if
+    ' Vazirmatn has Latin too, so the whole list can use it.
+    m.suggestions.textFont = FontUtils.GetArabicScriptFont(24, false)
+    m.suggestions.focusedTextFont = FontUtils.GetArabicScriptFont(24, false)
+
+    labels = []
+    context = { size: 24, bold: false }
+    for each suggestion in suggestions
+        if FontUtils.ContainsArabicScript(suggestion)
+            labels.Push(ArabicText.Layout(suggestion, 380, 1, FontUtils.MeasureArabicText, context))
+        else
+            labels.Push(suggestion)
+        end if
+    end for
+    return labels
+end function
+
+function SuggestionText(index as integer) as dynamic
+    texts = m.suggestionTexts
+    if not IsArray(texts) or index < 0 or index >= texts.Count()
+        return invalid
+    end if
+    return texts[index]
 end function
 
 function OnFiltersButtonSelected()
@@ -158,9 +208,12 @@ function OnFiltersButtonSelected()
     searchFilters@.BindNode()
 end function
 
-function OnSearchButtonSelected()
+function OnSearchButtonSelected() as void
     selected = m.suggestions.buttonSelected
-    text = m.suggestions.buttons[selected]
+    text = SuggestionText(selected)
+    if text = invalid
+        return
+    end if
     SearchHistoryUtils.Save(m.preferences, text)
     Search(text)
 end function
@@ -180,7 +233,10 @@ function OnSearchButtonFocused() as void
     if selected >= m.suggestions.buttons.Count() or selected < 0
         return
     end if
-    text = m.suggestions.buttons[selected]
+    text = SuggestionText(selected)
+    if text = invalid
+        return
+    end if
     m.keyboard.text = text
 end function
 

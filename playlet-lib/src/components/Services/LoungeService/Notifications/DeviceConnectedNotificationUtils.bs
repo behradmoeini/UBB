@@ -1,3 +1,4 @@
+import "pkg:/source/utils/FontUtils.bs"
 import "pkg:/source/utils/Locale.bs"
 import "pkg:/source/utils/StringUtils.bs"
 
@@ -20,6 +21,8 @@ namespace LoungeDeviceConnected
 
         notification.line1 = deviceName
         notification.line2 = userName
+        FontUtils.SetText(notification.findNode("line1Label"), deviceName, 18, true)
+        FontUtils.SetText(notification.findNode("line2Label"), userName, 18, false)
         notification.thumbnail = userAvatarUri
         notification.show = true
     end function

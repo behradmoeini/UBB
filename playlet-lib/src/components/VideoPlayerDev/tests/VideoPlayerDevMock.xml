@@ -103,7 +103,6 @@
             <Group id="titleArea">
                 <Label id="titleLabel" />
                 <Label id="secondaryTitleLabel" />
-                <Clock id="clock" />
             </Group>
             <TrickPlayBar id="trickPlayBar" />
             <ButtonRow id="buttonRow" />

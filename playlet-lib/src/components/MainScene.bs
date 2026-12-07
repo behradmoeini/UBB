@@ -23,11 +23,11 @@ function SetScenePalette(scene as object) as void
 
     palette = CreateObject("roSGNode", "RSGPalette")
     palette.colors = {
-        DialogBackgroundColor: "#242424FF"
+        DialogBackgroundColor: "#181818FF"
         DialogFocusColor: "#CECECEFF"
         DialogFocusItemColor: "#202020FF"
         DialogSecondaryTextColor: "#EBEBEBFF"
-        DialogSecondaryItemColor: "#FF1C30FF"
+        DialogSecondaryItemColor: "#FF0033FF"
         DialogTextColor: "#EBEBEBFF"
     }
     scene.palette = palette

@@ -5,6 +5,7 @@ import "pkg:/components/Services/Invidious/InvidiousToContentNode.bs"
 import "pkg:/components/VideoFeed/FeedLoadState.bs"
 import "pkg:/source/utils/ErrorUtils.bs"
 import "pkg:/source/utils/FocusManagement.bs"
+import "pkg:/source/utils/FontUtils.bs"
 import "pkg:/source/utils/Logging.bs"
 import "pkg:/source/utils/RemoteKeys.bs"
 import "pkg:/source/utils/StringUtils.bs"
@@ -44,7 +45,7 @@ function OnContentSet() as void
         return
     end if
 
-    m.titleLabel.text = content.title
+    FontUtils.SetText(m.titleLabel, content.title, 36, false)
     ' Starts with RD means a mix, not a playlist
     if content.playlistId.StartsWith("RD")
         m.subtitleLabel.text = ""
@@ -58,7 +59,8 @@ function OnContentSet() as void
         end if
     end if
     m.updatedLabel.text = content.updatedText
-    m.descriptionLabel.text = content.description
+    FontUtils.SetText(m.subtitleLabel, m.subtitleLabel.text, 18, true)
+    FontUtils.SetText(m.descriptionLabel, content.description, 18, false)
 
     ' We use two Posters to cross fade from the low res thumbnail to the high res thumbnail.
     ' We can't use a single Poster because we're using the blendColor. There's no loadingBitmapBlendColor.

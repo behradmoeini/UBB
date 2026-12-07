@@ -13,7 +13,7 @@
             id="SideBar"
             width="170"
             height="720"
-            color="#242424"
+            color="#181818"
             opacity="0.9"
             translation="[62,0]"
             visible="false">
@@ -23,7 +23,7 @@
             id="Background"
             height="720"
             width="62"
-            color="#242424"
+            color="#181818"
             opacity="0.9">
 
             <Poster
@@ -39,10 +39,6 @@
                 translation="[16, 48]"
                 opacity="0"
                 uri="pkg:/images/logo-dark.png">
-                <AppVersionLabel
-                    fontUri="font:BoldSystemFontFile"
-                    fontSize="16"
-                    translation="[0, 48]" />
             </Poster>
 
             <MarkupList
@@ -51,7 +47,7 @@
                 itemComponentName="NavBarComponent"
                 focusFootprintBitmapUri=""
                 focusBitmapUri="pkg:/images/white.$$RES$$.9.png"
-                focusBitmapBlendColor="0xFF1C30FF"
+                focusBitmapBlendColor="0xF1F1F1FF"
                 vertFocusAnimationStyle="floatingFocus"
                 numRows="7"
                 scrollSpeed="99999"

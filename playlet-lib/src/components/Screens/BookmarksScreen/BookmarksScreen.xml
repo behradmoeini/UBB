@@ -11,21 +11,27 @@
                 <Label
                     width="920"
                     horizAlign="center"
-                    font="font:SmallSystemFont"
+                   
                     text="You currently have no bookmarks."
-                    wrap="true" />
+                    wrap="true">
+                    <Font role="font" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="21" />
+                </Label>
                 <Label
                     width="920"
                     horizAlign="center"
-                    font="font:SmallSystemFont"
+                   
                     text="To add bookmarks, long-press 'OK' on a video, playlist or channel."
-                    wrap="true" />
+                    wrap="true">
+                    <Font role="font" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="21" />
+                </Label>
                 <Label
                     width="920"
                     horizAlign="center"
-                    font="font:SmallSystemFont"
+                   
                     text="Please note that Bookmarks is an experimental feature."
-                    wrap="true" />
+                    wrap="true">
+                    <Font role="font" uri="pkg:/fonts/Vazirmatn-Regular.ttf" size="21" />
+                </Label>
             </LayoutGroup>
         </Group>
         <Group id="yesBookmarks" visible="false">

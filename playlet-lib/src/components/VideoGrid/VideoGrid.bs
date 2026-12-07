@@ -1,0 +1,260 @@
+import "pkg:/components/ChannelView/ChannelUtils.bs"
+import "pkg:/components/ContextMenu/ContextMenuUtils.bs"
+import "pkg:/components/JobSystem/Jobs.bs"
+import "pkg:/components/JobSystem/JobSystem.bs"
+import "pkg:/components/Navigation/LongPress.bs"
+import "pkg:/components/PlaylistView/PlaylistUtils.bs"
+import "pkg:/components/Services/Invidious/InvidiousToContentNode.bs"
+import "pkg:/components/VideoFeed/FeedLoadState.bs"
+import "pkg:/source/utils/DisposableObserve.bs"
+import "pkg:/source/utils/Logging.bs"
+import "pkg:/source/utils/RemoteKeys.bs"
+import "pkg:/source/utils/Types.bs"
+
+' How close to the end the focus gets before the next page is loaded (in items).
+const LOAD_MORE_THRESHOLD = 9
+
+function Init()
+    m.pendingLoadJob = invalid
+end function
+
+function OnNodeReady()
+    DisposableObserveField(m.top, "itemFocused", FuncName(OnItemFocused))
+    DisposableObserveField(m.top, "itemSelected", FuncName(OnRealItemSelected))
+    DisposableObserveField(m.top, "focusedChild", FuncName(OnFocusedChildChange))
+    DisposableObserveField(m.top, "visible", FuncName(OnVisibilityChange))
+    DisposableObserveFieldScoped(m.profilesService, "currentProfileChanged", FuncName(OnCurrentProfileChanged))
+    InitializeLongPress(["OK"])
+end function
+
+function OnFeedChange()
+    InitContent()
+end function
+
+function Refresh(_unused as dynamic)
+    InitContent()
+end function
+
+function OnCurrentProfileChanged()
+    InitContent()
+end function
+
+function OnFocusedChildChange() as void
+    if m.top.hasFocus()
+        LoadIfNeeded()
+    end if
+end function
+
+function OnVisibilityChange()
+    if m.top.visible = true
+        LoadIfNeeded()
+    end if
+end function
+
+function InitContent() as void
+    CancelCurrentJob()
+
+    feed = m.top.feed
+    if not IsAssociativeArray(feed)
+        m.top.content = invalid
+        return
+    end if
+
+    feedContentNode = CreateObject("roSGNode", "FeedContentNode")
+    feedContentNode.title = feed.title
+    feedContentNode.feedSourcesIndex = 0
+    feedContentNode.loadState = FeedLoadState.None
+    feedSources = feed.feedSources
+    for i = 0 to feedSources.Count() - 1
+        feedSources[i].state = {
+            loadState: FeedLoadState.None
+        }
+    end for
+    feedContentNode.feedSources = feedSources
+
+    ' One row of placeholders while the first page loads.
+    for i = 1 to 3
+        feedContentNode.createChild("LoadingContentNode")
+    end for
+
+    ' The job removes a feed that cannot load from its parent, so give it one.
+    root = CreateObject("roSGNode", "ContentNode")
+    root.appendChild(feedContentNode)
+    m.feedContentNode = feedContentNode
+
+    m.top.content = feedContentNode
+    m.top.jumpToItem = 0
+    LoadIfNeeded()
+end function
+
+function CancelCurrentJob()
+    if m.pendingLoadJob <> invalid
+        m.pendingLoadJob.cancel = true
+        m.pendingLoadJob = invalid
+    end if
+end function
+
+function OnItemFocused() as void
+    content = m.feedContentNode
+    if content = invalid or content.loadState <> FeedLoadState.LoadedPage
+        return
+    end if
+    if m.top.itemFocused > content.getChildCount() - LOAD_MORE_THRESHOLD
+        LoadMore()
+    end if
+end function
+
+function LoadIfNeeded() as void
+    content = m.feedContentNode
+    if content = invalid or not m.top.visible
+        return
+    end if
+    if content.loadState = FeedLoadState.None
+        LoadMore()
+    end if
+end function
+
+function LoadMore() as void
+    content = m.feedContentNode
+    if content = invalid or m.pendingLoadJob <> invalid
+        return
+    end if
+
+    content.loadState = FeedLoadState.Loading
+    input = {
+        rowList: m.top
+        feedContentNode: content
+        invidious: m.invidious
+    }
+
+    callback = JobSystem.CreateCallback(OnLoadJobDone)
+    m.pendingLoadJob = callback
+    JobSystem.QueueJob(m.jobQueue, Jobs.VideoRowListRowContentJob, input, callback)
+end function
+
+function OnLoadJobDone(event as object) as void
+    JobSystem.UnobserveCallback(event.getRoSGNode())
+    m.pendingLoadJob = invalid
+
+    info = event.getInfo()
+    if info.cancel
+        return
+    end if
+
+    ' The page may not have filled the screen: keep going if the focus is already near the end.
+    OnItemFocused()
+end function
+
+function GetFocusedItem() as dynamic
+    content = m.top.content
+    if content = invalid
+        return invalid
+    end if
+    index = m.top.itemFocused
+    if not IsInt(index) or index < 0 or index >= content.getChildCount()
+        return invalid
+    end if
+    return content.getChild(index)
+end function
+
+function OnItemSelected() as void
+    item = GetFocusedItem()
+    if item = invalid
+        return
+    end if
+
+    if item.type = "video"
+        LogInfo("Play video: " + item.videoId)
+        m.videoQueue.playVideo = item
+    else if item.type = "playlist"
+        OpenPlaylist(item)
+    else if item.type = "channel"
+        OpenChannel(item)
+    end if
+end function
+
+function OnItemLongPressed() as void
+    item = GetFocusedItem()
+    if item = invalid or item.type = "loading"
+        return
+    end if
+    contextMenuProviders = [m.top, m.bookmarksService, m.top.screen]
+    ContextMenuUtils.Open(contextMenuProviders, m.appController, item)
+end function
+
+function GetContextMenuOptionsForItem(item as object) as object
+    options = []
+
+    if item.type = "video"
+        options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.PlayVideo), m.videoQueue, "FuncPlayVideo", [item]))
+        options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.QueueVideo), m.videoQueue, "FuncAddToQueueVideo", [item]))
+        if not StringUtils.IsNullOrEmpty(item.authorId)
+            options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.OpenChannel), m.top, "OpenVideoChannel", [item]))
+        end if
+    else if item.type = "playlist"
+        options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.PlayPlaylist), m.videoQueue, "FuncPlayPlaylist", [item, 0]))
+        options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.QueuePlaylist), m.videoQueue, "FuncAddToQueuePlaylist", [item]))
+        options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.OpenPlaylist), m.top, "OpenPlaylist", [item]))
+        if not StringUtils.IsNullOrEmpty(item.authorId)
+            options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.OpenChannel), m.top, "OpenPlaylistChannel", [item]))
+        end if
+    else if item.type = "channel"
+        options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.OpenChannel), m.top, "OpenChannel", [item]))
+    end if
+
+    return options
+end function
+
+function OpenPlaylist(playlist as object)
+    PlaylistUtils.Open(playlist)
+end function
+
+function OpenChannel(channel as object)
+    ChannelUtils.Open(channel)
+end function
+
+function OpenVideoChannel(video as object) as void
+    if StringUtils.IsNullOrEmpty(video.authorId)
+        return
+    end if
+    ChannelUtils.Open(InvidiousContent.ToChannelContentNode(invalid, { authorId: video.authorId }))
+end function
+
+function OpenPlaylistChannel(playlist as object) as void
+    if StringUtils.IsNullOrEmpty(playlist.authorId)
+        return
+    end if
+    ChannelUtils.Open(InvidiousContent.ToChannelContentNode(invalid, { authorId: playlist.authorId }))
+end function
+
+function OnRealItemSelected()
+    ' Fires when the grid takes the OK press: feed it to the long press handler (see VideoRowList).
+    LongPressHandler(RemoteKeys.Ok, true)
+end function
+
+function OnKeyEvent(key as string, press as boolean) as boolean
+    if not (key = RemoteKeys.Ok and press)
+        if LongPressHandler(key, press)
+            return true
+        end if
+    end if
+
+    if key = RemoteKeys.OkLongPress and press
+        OnItemLongPressed()
+        return true
+    end if
+
+    if key = RemoteKeys.Ok and not press
+        OnItemSelected()
+        return true
+    end if
+    return false
+end function
+
+function OnDispose()
+    CancelCurrentJob()
+    DisposeObservers()
+    m.top.screen = invalid
+    m.top.content = invalid
+    m.top.itemComponentName = invalid
+end function
